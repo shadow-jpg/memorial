@@ -1,0 +1,182 @@
+<header class="page-header studio-header">
+  <span class="eyebrow">Личная рабочая область</span>
+  <h1>Студия автора</h1>
+  <p class="lead">
+    Создавайте произведения, подготавливайте редакции и следите за модерацией. Публикация появляется
+    для читателей только после одобрения.
+  </p>
+  @if (account()) {
+    <div class="cluster">
+      <a class="btn btn-primary" routerLink="/studio/new">Новое произведение</a>
+      @if (isModerationStaff()) {
+        <a class="btn" routerLink="/moderation">Очередь модерации</a>
+      }
+    </div>
+  }
+</header>
+
+@if (status()) {
+  <p class="alert-success" role="status">{{ status() }}</p>
+}
+@if (actionError()) {
+  <p class="alert-error" role="alert">{{ actionError() }}</p>
+}
+
+@if (!sessionLoaded()) {
+  <p role="status">Проверяем сессию…</p>
+} @else if (!account()) {
+  <section class="card stack auth-required" aria-labelledby="studio-login-title">
+    <h2 id="studio-login-title">Войдите, чтобы управлять своими произведениями</h2>
+    <p class="muted">Черновики и неопубликованные редакции доступны только их автору.</p>
+    <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: '/studio' }"
+      >Войти</a
+    >
+  </section>
+} @else {
+  <section class="works-section" aria-labelledby="works-title">
+    <app-author-moratorium-banner (activeChange)="activeMoratoriums.set($event)" />
+    <div class="works-heading">
+      <h2 id="works-title">Мои произведения</h2>
+      <p class="muted" aria-live="polite">
+        Показано {{ filteredWorks().length }} из {{ works().length }}
+      </p>
+    </div>
+    <div class="status-filters" role="group" aria-label="Фильтр по статусу">
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'all'"
+        (click)="setFilter('all')"
+      >
+        Все
+      </button>
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'draft'"
+        (click)="setFilter('draft')"
+      >
+        Черновики
+      </button>
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'review'"
+        (click)="setFilter('review')"
+      >
+        На модерации
+      </button>
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'rejected'"
+        (click)="setFilter('rejected')"
+      >
+        Отклонённые
+      </button>
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'published'"
+        (click)="setFilter('published')"
+      >
+        Опубликованные
+      </button>
+      <button
+        class="btn"
+        type="button"
+        [attr.aria-pressed]="filter() === 'deleted'"
+        (click)="setFilter('deleted')"
+      >
+        Убранные
+      </button>
+    </div>
+
+    @if (loading()) {
+      <p role="status">Загружаем произведения…</p>
+    }
+    @if (loadError()) {
+      <div class="alert-error" role="alert">
+        <p>{{ loadError() }}</p>
+        <button class="btn" type="button" (click)="loadWorks()">Повторить загрузку</button>
+      </div>
+    }
+    @if (!loading() && !loadError() && filteredWorks().length === 0) {
+      <div class="card empty-state">
+        <h3>
+          {{ works().length ? 'В этом фильтре пока ничего нет' : 'Начните первое произведение' }}
+        </h3>
+        <p>
+          {{
+            works().length
+              ? 'Выберите другой статус.'
+              : 'Создайте черновик — затем добавьте части, текст и иллюстрации.'
+          }}
+        </p>
+        @if (!works().length) {
+          <a class="btn btn-primary" routerLink="/studio/new">Создать черновик</a>
+        }
+      </div>
+    }
+    <ul class="work-list">
+      @for (work of filteredWorks(); track work.id) {
+        <li>
+          <article class="card work-card" [attr.data-work-id]="work.id">
+            <div class="work-card__main">
+              <p class="work-card__type">{{ workTypeLabel(work.type) }}</p>
+              <h3>
+                <a [routerLink]="['/studio/edit', work.id]">{{ work.title }}</a>
+              </h3>
+              <p class="badge work-status">{{ workStatusLabel(work) }}</p>
+              <p class="meta">
+                Обновлено: {{ work.updatedAt | date: 'medium' }} · Активных частей:
+                {{ work.partCount }}
+              </p>
+              @if (work.submissionStatus === 'rejected' && work.moderationRejectionReason) {
+                <p class="alert-error rejection-reason">
+                  Причина отклонения: {{ work.moderationRejectionReason }}
+                </p>
+              }
+            </div>
+            <div class="work-card__actions cluster" aria-label="Действия с произведением">
+              <a class="btn" [routerLink]="['/studio/edit', work.id]">Изменить</a>
+              @if (hasActiveMoratorium(work)) {
+                <p class="alert-notice">Изменение удаления недоступно во время активной проверки. Сначала дождитесь снятия моратория или решения по апелляции.</p>
+              }
+              @if (work.deletedAt === null && canDelete(work) && !hasActiveMoratorium(work)) {
+                <button
+                  class="btn soft-delete-btn"
+                  type="button"
+                  (click)="openDeletion(work, 'soft', $any($event.currentTarget))"
+                >
+                  Убрать
+                </button>
+                <button
+                  class="btn btn-danger hard-delete-btn"
+                  type="button"
+                  (click)="openDeletion(work, 'hard', $any($event.currentTarget))"
+                >
+                  Удалить полностью
+                </button>
+              }
+              @if (work.deletedAt !== null && canDelete(work) && !hasActiveMoratorium(work)) {
+                <button class="btn restore-work-btn" type="button" (click)="restore(work)">
+                  Восстановить
+                </button>
+                <button
+                  class="btn btn-danger hard-delete-btn"
+                  type="button"
+                  (click)="openDeletion(work, 'hard', $any($event.currentTarget))"
+                >
+                  Удалить полностью
+                </button>
+              }
+            </div>
+          </article>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<app-deletion-dialogs #deletionDialogs (completed)="onDeletionCompleted($event)" />

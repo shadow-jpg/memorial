@@ -1,0 +1,35 @@
+@if (activeMoratoriums().length) {
+  <section class="author-moratoriums" aria-label="Активные моратории на ваши произведения">
+    @for (item of activeMoratoriums(); track item.id) {
+      <article class="author-moratorium">
+        <h2>Под мораторием: {{ item.targetType === 'part' ? 'глава произведения' : 'произведение' }}</h2>
+        <p><strong>Причина:</strong> {{ item.reasonText }}</p>
+        @if (item.isIndefinite) {
+          <p><strong>Срок:</strong> Пока не сниму — дата окончания не установлена.</p>
+        } @else if (item.endsAt) {
+          <p><strong>Срок:</strong> до {{ item.endsAt | date: 'medium' }}.</p>
+        }
+        <p class="meta">ID ограничения: <code>{{ item.id }}</code></p>
+        <p>Мораторий не является окончательным решением о нарушении. Вы можете подготовить исправление или обжаловать ограничение, но не снять его самостоятельно.</p>
+        <button class="btn" type="button" (click)="openAppeal(item)">Обжаловать мораторий</button>
+      </article>
+    }
+  </section>
+}
+<div class="appeal-error alert-error" role="alert">{{ error() }}</div>
+<div class="appeal-notice alert-success" role="status">{{ notice() }}</div>
+
+<dialog #appealDialog aria-labelledby="author-appeal-title">
+  <form class="appeal-form" method="post" action="" novalidate (submit)="submitAppeal($event)">
+    <h2 id="author-appeal-title">Апелляция на мораторий</h2>
+    <p>Апелляцию рассмотрит модератор. Самостоятельно снять ограничение нельзя.</p>
+    <div class="field">
+      <label for="author-appeal-text">Текст апелляции (не менее 10 символов)</label>
+      <textarea id="author-appeal-text" rows="5" [value]="appealText()" (input)="updateAppealText($event)"></textarea>
+    </div>
+    <div class="cluster">
+      <button class="btn" type="button" (click)="appealDialog.close()">Отмена</button>
+      <button class="btn btn-primary" type="submit" [disabled]="submitting()">Отправить апелляцию</button>
+    </div>
+  </form>
+</dialog>

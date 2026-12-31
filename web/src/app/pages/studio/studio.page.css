@@ -1,0 +1,86 @@
+.studio-header {
+  max-inline-size: 58rem;
+}
+.studio-header .cluster {
+  margin-block-start: 1rem;
+}
+.auth-required {
+  max-inline-size: 44rem;
+}
+.auth-required .btn,
+.empty-state .btn {
+  justify-self: start;
+}
+.works-section {
+  margin-block-start: 2rem;
+}
+.works-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1.5rem;
+}
+.status-filters .btn {
+  font-size: 0.88rem;
+}
+.status-filters [aria-pressed='true'] {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: var(--on-cta);
+}
+.work-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-card {
+  display: grid;
+  gap: 1rem;
+}
+.work-card__main {
+  min-inline-size: 0;
+}
+.work-card__main h3 {
+  overflow-wrap: anywhere;
+}
+.work-card__type {
+  margin-block-end: 0.3rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.work-card__actions {
+  align-content: start;
+}
+.work-status {
+  margin-block: 0.5rem;
+}
+.rejection-reason {
+  white-space: pre-wrap;
+}
+@media (min-width: 760px) {
+  .work-card {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, auto);
+    align-items: center;
+  }
+  .work-card__actions {
+    justify-content: flex-end;
+  }
+}
+@media (forced-colors: active) {
+  .status-filters [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

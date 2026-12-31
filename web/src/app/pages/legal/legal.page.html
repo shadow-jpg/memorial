@@ -1,0 +1,48 @@
+<nav class="legal-nav cluster" aria-label="Правовые документы">
+  <a class="btn" routerLink="/legal/terms">Условия использования</a>
+  <a class="btn" routerLink="/legal/privacy">Конфиденциальность</a>
+  <a class="btn" routerLink="/legal/copyright">Авторские права</a>
+</nav>
+
+@if (document(); as current) {
+  <article class="legal-document">
+    <header class="page-header">
+      <span class="eyebrow">Правовая информация · проект редакции</span>
+      <h1>{{ current.title }}</h1>
+      <p class="lead">{{ current.intro }}</p>
+    </header>
+    <aside class="legal-draft" aria-label="Статус документа">
+      <strong>Проект правил — черновик до юридической выверки.</strong>
+      <p>Перед коммерческим/production-запуском документы, выбор применимого права/юрисдикции оператора и контактные реквизиты должны быть проверены и согласованы профильным юристом.</p>
+    </aside>
+    @if (page() === 'copyright') {
+      <a class="legal-case-link" routerLink="/copyright/new">Подать жалобу на нарушение авторских прав без регистрации</a>
+    }
+    @for (section of current.sections; track section.id) {
+      <section class="legal-section" [attr.aria-labelledby]="section.id">
+        <h2 [id]="section.id">{{ section.title }}</h2>
+        @for (paragraph of section.paragraphs; track $index) {<p>{{ paragraph }}</p>}
+        @if (section.bullets) {
+          <ul>@for (bullet of section.bullets; track $index) {<li>{{ bullet }}</li>}</ul>
+        }
+      </section>
+    }
+    <footer class="legal-contacts" aria-labelledby="operator-contacts-title">
+      <h2 id="operator-contacts-title">Реквизиты оператора и контакты</h2>
+      <p>Юридическое лицо / ИП оператора: [указывается оператором до запуска]</p>
+      <p>Юрисдикция и адрес: [указывается оператором до запуска]</p>
+      <p>Email для обращений и правовых уведомлений: [указывается оператором до запуска]</p>
+    </footer>
+  </article>
+} @else {
+  <header class="page-header">
+    <span class="eyebrow">Ошибка 404</span>
+    <h1>Страница правил не найдена</h1>
+    <p class="lead">Такого правового документа нет. Выберите один из существующих разделов.</p>
+  </header>
+  <div class="cluster">
+    <a class="btn btn-primary" routerLink="/legal/terms">Условия использования</a>
+    <a class="btn" routerLink="/legal/privacy">Политика конфиденциальности</a>
+    <a class="btn" routerLink="/legal/copyright">Правила авторских прав и жалоб</a>
+  </div>
+}

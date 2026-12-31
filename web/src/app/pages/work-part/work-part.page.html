@@ -1,0 +1,97 @@
+@if (data(); as part) {
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a routerLink="/catalog">Каталог</a></li>
+      <li><a [routerLink]="['/works', part.workSlug]">{{ part.workTitle }}</a></li>
+      <li><a [routerLink]="part.canonicalPath" aria-current="page">{{ part.partTitle }}</a></li>
+    </ol>
+  </nav>
+
+  <header class="part-header">
+    <span class="eyebrow">{{ part.workTitle }}</span>
+    <h1>{{ part.partTitle }}</h1>
+    <p>Автор: {{ part.authorName }}</p>
+  </header>
+
+  <article class="reader-article public-text" aria-label="Текст части">
+    @for (block of part.blocks; track block.blockId) {
+      @switch (block.type) {
+        @case ('text') {
+          <p class="poem-line-block">{{ block.text }}</p>
+        }
+        @case ('heading') {
+          @if (block.level === 3) {
+            <h3>{{ block.text }}</h3>
+          } @else {
+            <h2>{{ block.text }}</h2>
+          }
+        }
+        @case ('quote') {
+          <blockquote class="prose-quote">{{ block.text }}</blockquote>
+        }
+        @case ('image') {
+          @if (safeImageUrl(block); as imageUrl) {
+            <figure class="text-figure">
+              <img [src]="imageUrl" [alt]="block.alt || ''" [width]="block.width || 800" [height]="block.height || 600" loading="lazy" />
+              <figcaption>
+                @if (block.caption) { <span>{{ block.caption }}</span> }
+                @if (block.source) { <span>Источник: {{ block.source }}</span> }
+                @if (block.rights) { <span>Права: {{ block.rights }}</span> }
+              </figcaption>
+            </figure>
+          }
+        }
+        @case ('footnote') {
+          <aside class="footnote">{{ block.text }}</aside>
+        }
+        @case ('pageBreak') {
+          <hr class="page-break" aria-hidden="true" />
+        }
+      }
+    }
+  </article>
+
+  <aside class="quote-tools" aria-labelledby="quote-title">
+    <h2 id="quote-title">Цитирование</h2>
+    <p>Скопируйте короткую цитату вместе с именем автора и ссылкой на источник.</p>
+    <button class="btn" type="button" (click)="copyQuote()">Скопировать цитату с источником</button>
+    <p class="copy-status" aria-live="polite" aria-atomic="true">{{ copyStatus() }}</p>
+    @if (manualQuote(); as quote) {
+      <div class="field manual-quote">
+        <label for="manual-quote">Текст для ручного копирования</label>
+        <textarea #manualQuoteField id="manual-quote" readonly [value]="quote" (click)="selectQuote(manualQuoteField)"></textarea>
+      </div>
+    }
+  </aside>
+
+  <nav class="part-navigation" aria-label="Навигация по частям">
+    <div class="part-navigation__links">
+      @if (part.previousPartPath) {
+        <a [routerLink]="part.previousPartPath">← Предыдущая часть</a>
+      } @else {
+        <span class="part-navigation__placeholder" aria-hidden="true"></span>
+      }
+      @if (part.nextPartPath) {
+        <a [routerLink]="part.nextPartPath">Следующая часть →</a>
+      } @else {
+        <span class="part-navigation__placeholder" aria-hidden="true"></span>
+      }
+    </div>
+    <div class="cluster">
+      <a [routerLink]="['/works', part.workSlug]">Содержание и карточка произведения</a>
+      <a [routerLink]="['/read', part.workId, 'part', part.workPartId]">Открыть в читалке</a>
+    </div>
+  </nav>
+} @else if (errorKind(); as error) {
+  <header class="page-header">
+    <span class="eyebrow">{{ error === 'gone' ? 'Ошибка 410' : error === 'not-found' ? 'Ошибка 404' : 'Ошибка загрузки' }}</span>
+    <h1>{{ error === 'gone' ? 'Часть удалена' : error === 'not-found' ? 'Часть не найдена' : 'Не удалось загрузить текст' }}</h1>
+    <p class="lead">Публичный текст по этому адресу недоступен.</p>
+    <a class="btn btn-primary" [routerLink]="['/works', workSlug()]">Вернуться к произведению</a>
+  </header>
+} @else {
+  <header class="page-header">
+    <h1>Чтение произведения</h1>
+    <p class="lead">Загружаем опубликованный текст…</p>
+  </header>
+}

@@ -1,0 +1,128 @@
+<section class="recommendation-shelf" [attr.aria-labelledby]="headingId">
+  <header class="recommendation-shelf__heading">
+    <span class="eyebrow">Спокойный выбор</span>
+    <h2 [id]="headingId">{{ title }}</h2>
+  </header>
+
+  @if (loading() && !feed()) {
+    <p role="status">Подбираем рекомендации…</p>
+  }
+
+  @if (error()) {
+    <div class="alert-error recommendation-shelf__notice" role="alert">
+      <p>Не удалось загрузить рекомендации.</p>
+      <button class="btn" type="button" (click)="load()">Повторить</button>
+    </div>
+  }
+
+  @if (feed(); as currentFeed) {
+    @if (currentFeed.isPersonalized) {
+      <p class="muted recommendation-shelf__explanation">Подобрано с учётом ваших тем и полок.</p>
+    } @else if (!isAuthenticated()) {
+      <p class="muted recommendation-shelf__explanation">
+        {{ currentFeed.coldStartReason || 'Спокойная подборка каталога без учёта истории — для персональных причин войдите.' }}
+      </p>
+    }
+
+    @if (visibleItems().length === 0) {
+      <div class="recommendation-shelf__empty">
+        <p>Пока рекомендаций нет — загляните в каталог за новыми книгами.</p>
+        <a class="link-arrow" routerLink="/catalog">Открыть каталог</a>
+      </div>
+    } @else {
+      <ul class="rec-grid">
+        @for (item of visibleItems(); track item.work.id) {
+          <li>
+            <article class="rec-card card">
+              <header class="rec-card__header">
+                <p class="rec-card__meta">
+                  <span>{{ workTypeLabel(item.work.type) }}</span>
+                  @if (item.work.isMemorial) {
+                    <span class="rec-card__memorial">Мемориальный архив</span>
+                  }
+                </p>
+                <h3>
+                  <a [routerLink]="['/works', item.work.slug]">{{ item.work.title }}</a>
+                </h3>
+                <p class="muted">{{ item.work.authorName }}</p>
+              </header>
+              <div class="rec-card__content">
+                @if (item.work.annotation) {
+                  <p class="rec-card__annotation">{{ item.work.annotation }}</p>
+                }
+                <p class="rec-reason">{{ item.reason }}</p>
+              </div>
+              <footer class="rec-card__actions">
+                <a class="btn" [routerLink]="['/works', item.work.slug]">
+                  Открыть карточку<span class="sr-only">: {{ item.work.title }}</span>
+                </a>
+                @if (isAuthenticated()) {
+                  <button class="btn not-interested-btn" type="button" (click)="dismiss(item)">
+                    Не интересно<span class="sr-only">: {{ item.work.title }}</span>
+                  </button>
+                }
+              </footer>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (feedbackError()) {
+    <p class="alert-error recommendation-shelf__notice" role="alert">{{ feedbackError() }}</p>
+  }
+  @if (feedbackStatus()) {
+    <p class="alert-success recommendation-shelf__notice" role="status">{{ feedbackStatus() }}</p>
+  }
+
+  @if (dismissed().length > 0) {
+    <div class="recommendation-undo" role="status">
+      <p>Скрыто рекомендаций: {{ dismissed().length }}</p>
+      @if (dismissed()[0]; as latest) {
+        <p class="muted">Последняя: «{{ latest.item.work.title }}»</p>
+        <button class="btn" type="button" (click)="undoDismiss(latest)">Вернуть в рекомендации</button>
+      }
+    </div>
+  }
+
+  @if (isAuthenticated()) {
+    <details class="hidden-feedback-block">
+      <summary>Управление скрытыми рекомендациями</summary>
+      <div class="hidden-feedback-block__body">
+        <button class="btn" type="button" (click)="loadNotInterested()" [disabled]="hiddenListLoading()">
+          {{ showHiddenList() ? 'Обновить список скрытых' : 'Показать скрытые из рекомендаций' }}
+        </button>
+        @if (hiddenListLoading()) {
+          <p role="status">Загружаем скрытые отметки…</p>
+        }
+        @if (hiddenListError()) {
+          <p class="alert-error" role="alert">Не удалось загрузить скрытые отметки.</p>
+        }
+        @if (showHiddenList() && !hiddenListLoading() && !hiddenListError()) {
+          @if (notInterestedItems().length === 0) {
+            <p class="muted">Скрытых отметок нет.</p>
+          } @else {
+            <ul class="hidden-feedback-list">
+              @for (entry of notInterestedItems(); track entry.workId) {
+                <li>
+                  @if (entry.work; as work) {
+                    <span>{{ work.title }}</span>
+                    <button class="btn" type="button" (click)="restoreFromHidden(entry.workId)">
+                      Вернуть в рекомендации<span class="sr-only">: {{ work.title }}</span>
+                    </button>
+                  } @else {
+                    <span>Материал сейчас скрыт или удалён</span>
+                    <button class="btn" type="button" (click)="restoreFromHidden(entry.workId)">
+                      Убрать отметку
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        }
+      </div>
+    </details>
+  }
+</section>

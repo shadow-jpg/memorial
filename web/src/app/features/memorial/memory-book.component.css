@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.memory-book {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2.5rem;
+  border-block-start: 1px solid var(--border);
+}
+.memory-book__intro {
+  max-inline-size: 65ch;
+  color: var(--muted);
+}
+.memory-book__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memory-book__entry {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.memory-book-text {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  white-space: pre-line;
+}
+.memory-book__entry footer {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.memory-book__form {
+  display: grid;
+  gap: 0.85rem;
+  max-inline-size: 48rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+.memory-book__form .field {
+  max-inline-size: none;
+}
+.memory-book__notice:empty,
+.memory-book__error:empty {
+  display: none;
+}
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (forced-colors: active) {
+  .memory-book__entry,
+  .memory-book__form {
+    border-color: CanvasText;
+  }
+}

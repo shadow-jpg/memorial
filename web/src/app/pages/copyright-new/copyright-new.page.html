@@ -1,0 +1,261 @@
+@if (submissionResult(); as result) {
+  <section class="card stack accepted-case" aria-labelledby="copyright-accepted-title">
+    <span class="eyebrow">Заявление зарегистрировано</span>
+    <h1 id="copyright-accepted-title">Жалоба принята к обработке</h1>
+    <p>
+      Ответ <strong>202 Accepted</strong> означает, что заявление принято к обработке.
+      Это не решение о нарушении авторских прав.
+    </p>
+    <p>Номер дела: <code class="case-number">{{ result.caseNumber }}</code></p>
+    <p>
+      На адрес, указанный в форме, отправлено письмо со ссылкой подтверждения email и приватной
+      ссылкой доступа к делу (ориентир доставки — до 5 минут). Проверьте папку «Спам», если письма
+      долго нет.
+    </p>
+    <div class="cluster">
+      <a class="btn btn-primary" [routerLink]="['/copyright/case', result.caseNumber]">
+        Перейти к странице дела — для входа без cookie потребуется приватный токен из письма
+      </a>
+      <button class="btn" type="button" (click)="resetForm()">Подать ещё одну жалобу</button>
+    </div>
+  </section>
+} @else {
+  <header class="page-header">
+    <span class="eyebrow">Права правообладателей</span>
+    <h1>Жалоба на нарушение авторских прав</h1>
+    <p class="lead">
+      Жалобу можно подать без регистрации. Ответ 202 Accepted означает принятие заявления к
+      обработке, а не признание нарушения.
+    </p>
+    <p>
+      Номер дела и ссылка подтверждения приходят на email (ориентир SLA — до 5 минут).
+      <a href="#copyright-sharing-box">Посмотреть, какие данные получит другая сторона</a>.
+      CAPTCHA не используется.
+    </p>
+  </header>
+
+  <form
+    class="copyright-form"
+    method="post"
+    action="/copyright/new"
+    novalidate
+    aria-labelledby="copyright-form-title"
+    (submit)="submit($event)"
+  >
+    <h2 id="copyright-form-title" class="sr-only">Форма жалобы на нарушение авторских прав</h2>
+    <p id="copyright-required-legend">* — обязательное поле. Ошибки проверяются после отправки.</p>
+    <div
+      #errorSummary
+      class="error-summary"
+      [class.alert-error]="visibleError()"
+      role="alert"
+      tabindex="-1"
+    >{{ visibleError() }}</div>
+
+    <fieldset>
+      <legend>1. Оригинал и ваши права</legend>
+      <div class="field">
+        <label for="claimed-work-title">Название оригинального произведения *</label>
+        <input id="claimed-work-title" name="claimedWorkTitle" type="text" required maxlength="300"
+          [value]="form().claimedWorkTitle" (input)="updateField('claimedWorkTitle', $event)"
+          [attr.aria-invalid]="fieldErrors()['claimedWorkTitle'] ? 'true' : null"
+          aria-describedby="claimed-work-title-error" />
+        <span class="field-error" id="claimed-work-title-error">{{ fieldErrors()['claimedWorkTitle'] }}</span>
+      </div>
+      <div class="field">
+        <label for="claimed-work-author">Автор оригинала (необязательно)</label>
+        <input id="claimed-work-author" name="claimedWorkAuthor" type="text" autocomplete="name"
+          [value]="form().claimedWorkAuthor" (input)="updateField('claimedWorkAuthor', $event)" />
+      </div>
+      <div class="field">
+        <label for="first-publication-source">Первое издание или библиографический источник оригинала *</label>
+        <input id="first-publication-source" name="firstPublicationSource" type="text" required maxlength="500"
+          [value]="form().firstPublicationSource" (input)="updateField('firstPublicationSource', $event)"
+          [attr.aria-invalid]="fieldErrors()['firstPublicationSource'] ? 'true' : null"
+          aria-describedby="first-publication-source-error" />
+        <span class="field-error" id="first-publication-source-error">{{ fieldErrors()['firstPublicationSource'] }}</span>
+      </div>
+      <div class="field">
+        <label for="rights-basis">Основание ваших прав на оригинал *</label>
+        <textarea id="rights-basis" name="rightsBasis" rows="4" required maxlength="2000"
+          [value]="form().rightsBasis" (input)="updateField('rightsBasis', $event)"
+          [attr.aria-invalid]="fieldErrors()['rightsBasis'] ? 'true' : null"
+          aria-describedby="rights-basis-error"></textarea>
+        <span class="field-error" id="rights-basis-error">{{ fieldErrors()['rightsBasis'] }}</span>
+      </div>
+      <div class="two-columns">
+        <div class="field">
+          <label for="registration-info">Номер регистрации/свидетельства (необязательно)</label>
+          <p class="field-hint" id="registration-info-hint">Свидетельство о регистрации произведения не является обязательным условием для подачи жалобы.</p>
+          <input id="registration-info" name="registrationInfo" type="text" aria-describedby="registration-info-hint"
+            [value]="form().registrationInfo" (input)="updateField('registrationInfo', $event)" />
+        </div>
+        <div class="field">
+          <label for="license-info">Сведения о возможной лицензии (если применимо)</label>
+          <textarea id="license-info" name="licenseInfo" rows="3"
+            [value]="form().licenseInfo" (input)="updateField('licenseInfo', $event)"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Материалы на Memorial</legend>
+      <p>Укажите точные URL материалов: /works/..., /works/.../part/... или полный URL сайта Memorial.</p>
+      @for (target of targets(); track target.key) {
+        <section class="form-row" [attr.aria-label]="'Материал ' + ($index + 1)">
+          <div class="form-row__heading">
+            <h3>Материал {{ $index + 1 }}</h3>
+            @if (targets().length > 1) {
+              <button class="btn" type="button" (click)="removeTarget($index)">Удалить ссылку {{ $index + 1 }}</button>
+            }
+          </div>
+          <div class="field">
+            <label [for]="'target-url-' + target.key">Точный URL на Memorial {{ $index + 1}} *</label>
+            <input [id]="'target-url-' + target.key" name="targetUrl{{ $index }}" type="text" inputmode="url"
+              autocorrect="off" autocapitalize="none" spellcheck="false" required
+              [value]="target.url" (input)="updateTarget($index, 'url', $event)"
+              [attr.aria-invalid]="target.url.trim() ? null : fieldErrors()['targets'] ? 'true' : null"
+              [attr.aria-describedby]="'target-url-error-' + target.key" />
+            <span class="field-error" [id]="'target-url-error-' + target.key">{{ $index === 0 ? fieldErrors()['targets'] : '' }}</span>
+          </div>
+          <div class="field">
+            <label [for]="'target-fragment-' + target.key">Описание спорного фрагмента, главы или изображения (необязательно)</label>
+            <textarea [id]="'target-fragment-' + target.key" name="targetFragment{{ $index }}" rows="3"
+              [value]="target.fragmentDescription" (input)="updateTarget($index, 'fragmentDescription', $event)"></textarea>
+          </div>
+        </section>
+      }
+      <button class="btn" type="button" [disabled]="targets().length >= 20" (click)="addTarget()">Добавить ещё ссылку</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Доказательства и сведения о лицензии</legend>
+      <p>Ссылки не скачиваются сервером автоматически; файлы доказательств можно будет загрузить после получения письма с приватным доступом на странице дела.</p>
+      @for (evidence of evidenceReferences(); track evidence.key) {
+        <section class="form-row" [attr.aria-label]="'Ссылка на доказательство ' + ($index + 1)">
+          <div class="form-row__heading">
+            <h3>Доказательство {{ $index + 1 }}</h3>
+            <button class="btn" type="button" (click)="removeEvidence($index)">Удалить</button>
+          </div>
+          <div class="field">
+            <label [for]="'evidence-url-' + evidence.key">URL доказательства</label>
+            <input [id]="'evidence-url-' + evidence.key" name="evidenceUrl{{ $index }}" type="text" inputmode="url"
+              [value]="evidence.url" (input)="updateEvidence($index, 'url', $event)" />
+          </div>
+          <div class="field">
+            <label [for]="'evidence-description-' + evidence.key">Пояснение к ссылке (необязательно)</label>
+            <textarea [id]="'evidence-description-' + evidence.key" name="evidenceDescription{{ $index }}" rows="2"
+              [value]="evidence.description" (input)="updateEvidence($index, 'description', $event)"></textarea>
+          </div>
+        </section>
+      }
+      <button class="btn" type="button" (click)="addEvidence()">+ Добавить ссылку на доказательство</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Заявитель и приватные контакты</legend>
+      <div class="field">
+        <label for="claimant-public-name">Публичное имя заявителя (его увидит другая сторона) *</label>
+        <input id="claimant-public-name" name="claimantPublicName" type="text" autocomplete="name" required maxlength="150"
+          [value]="form().claimantPublicName" (input)="updateField('claimantPublicName', $event)"
+          [attr.aria-invalid]="fieldErrors()['claimantPublicName'] ? 'true' : null"
+          aria-describedby="claimant-public-name-error" />
+        <span class="field-error" id="claimant-public-name-error">{{ fieldErrors()['claimantPublicName'] }}</span>
+      </div>
+      <div class="two-columns">
+        <div class="field">
+          <label for="claimant-email">Email заявителя (приватный — для писем и подтверждения, другой стороне не передаётся) *</label>
+          <input id="claimant-email" name="claimantEmail" type="email" inputmode="email" autocomplete="email" required
+            [value]="form().claimantEmail" (input)="updateField('claimantEmail', $event)"
+            [attr.aria-invalid]="fieldErrors()['claimantEmail'] ? 'true' : null"
+            aria-describedby="claimant-email-error" />
+          <span class="field-error" id="claimant-email-error">{{ fieldErrors()['claimantEmail'] }}</span>
+        </div>
+        <div class="field">
+          <label for="claimant-phone">Телефон (необязательно, приватно)</label>
+          <input id="claimant-phone" name="claimantPhone" type="tel" autocomplete="tel"
+            [value]="form().claimantPhone" (input)="updateField('claimantPhone', $event)" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="claimant-address">Почтовый адрес (необязательно, приватно)</label>
+        <textarea id="claimant-address" name="claimantAddress" rows="3" autocomplete="street-address"
+          [value]="form().claimantAddress" (input)="updateField('claimantAddress', $event)"></textarea>
+      </div>
+      <section id="copyright-sharing-box" class="sharing-box" aria-labelledby="sharing-box-title">
+        <h2 id="sharing-box-title">Какие ваши данные получит другая сторона</h2>
+        <ul>
+          <li>Получит: ваше публичное имя заявителя, название и источник оригинала, ссылки и описание спорного фрагмента на Memorial, текст процесса и решения.</li>
+          <li>НЕ получит: ваш email, телефон, почтовый адрес и файлы доказательств, которые специалист по правам явно не переслал другой стороне. По умолчанию доказательства не раскрываются.</li>
+        </ul>
+        @if (declaration(); as current) {
+          <p>{{ current.sharingNotice }}</p>
+        }
+      </section>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Процедурный профиль</legend>
+      <div class="field">
+        <label for="copyright-jurisdiction">Процедурный профиль</label>
+        <p class="field-hint" id="jurisdiction-hint">Выбор профиля зависит от юрисдикции; перед production-запуском процедуры проверяются юристом.</p>
+        <select id="copyright-jurisdiction" name="jurisdictionProfile" aria-describedby="jurisdiction-hint"
+          [value]="form().jurisdictionProfile" (change)="updateField('jurisdictionProfile', $event)">
+          <option value="general" [selected]="form().jurisdictionProfile === 'general'">Общий процесс — без автоматических сроков DMCA</option>
+          <option value="dmca" [selected]="form().jurisdictionProfile === 'dmca'">Профиль DMCA (США) — при возражении возможны сроки окна 10–14 рабочих дней</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>6. Декларации и подпись</legend>
+      @if (declaration(); as current) {
+        <div class="declaration-text">{{ current.text }}</div>
+        <p>Версия текста деклараций: {{ current.version }}</p>
+      } @else {
+        <p role="status">Загружаем текст деклараций…</p>
+        @if (declarationError()) {
+          <p class="alert-error">Не удалось загрузить текст деклараций — обновите страницу перед отправкой.</p>
+          <button class="btn" type="button" (click)="reloadDeclaration()">Загрузить текст деклараций</button>
+        }
+      }
+      <div class="check-field">
+        <input id="good-faith" name="goodFaithConfirmed" type="checkbox" required
+          [checked]="form().goodFaithConfirmed" (change)="updateField('goodFaithConfirmed', $event)"
+          [attr.aria-invalid]="fieldErrors()['declarations'] ? 'true' : null" aria-describedby="declarations-error" />
+        <label for="good-faith">Подтверждаю, что жалоба подаётся добросовестно, а сведения в ней достоверны насколько мне известно *</label>
+      </div>
+      <div class="check-field">
+        <input id="authority" name="authorityConfirmed" type="checkbox" required
+          [checked]="form().authorityConfirmed" (change)="updateField('authorityConfirmed', $event)"
+          [attr.aria-invalid]="fieldErrors()['declarations'] ? 'true' : null" aria-describedby="declarations-error" />
+        <label for="authority">Подтверждаю, что я являюсь правообладателем либо уполномоченным представителем правообладателя *</label>
+      </div>
+      <div class="check-field">
+        <input id="sharing-confirmed" name="sharingSummaryConfirmed" type="checkbox" required
+          [checked]="form().sharingSummaryConfirmed" (change)="updateField('sharingSummaryConfirmed', $event)"
+          [attr.aria-invalid]="fieldErrors()['declarations'] ? 'true' : null" aria-describedby="declarations-error" />
+        <label for="sharing-confirmed">Подтверждаю, что мне показано и я понимаю, какие данные будут переданы другой стороне *</label>
+      </div>
+      <span class="field-error" id="declarations-error">{{ fieldErrors()['declarations'] }}</span>
+      <div class="field">
+        <label for="declaration-signature">Подпись заявителя (введите ваше ФИО) *</label>
+        <input id="declaration-signature" name="declarationSignature" type="text" autocomplete="name" required
+          [value]="form().declarationSignature" (input)="updateField('declarationSignature', $event)"
+          [attr.aria-invalid]="fieldErrors()['declarationSignature'] ? 'true' : null"
+          aria-describedby="declaration-signature-error" />
+        <span class="field-error" id="declaration-signature-error">{{ fieldErrors()['declarationSignature'] }}</span>
+      </div>
+    </fieldset>
+
+    <div class="hp-field" aria-hidden="true">
+      <label for="copyright-website-hp">Веб-сайт (оставьте пустым)</label>
+      <input id="copyright-website-hp" name="website" type="text" tabindex="-1" autocomplete="off"
+        [value]="honeypotWebsite()" (input)="updateHoneypot($event)" />
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="isSubmitting() || !declaration()">
+      {{ isSubmitting() ? 'Отправляем жалобу…' : 'Отправить жалобу на проверку' }}
+    </button>
+  </form>
+}

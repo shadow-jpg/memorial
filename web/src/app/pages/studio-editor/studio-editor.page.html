@@ -1,0 +1,884 @@
+@if (status()) {
+  <p class="alert-success" role="status">{{ status() }}</p>
+}
+@if (actionError()) {
+  <p class="alert-error" role="alert">{{ actionError() }}</p>
+}
+
+@if (loadErrorKind(); as errorKind) {
+  <header class="page-header">
+    <span class="eyebrow">Студия автора</span>
+    <h1>
+      {{
+        errorKind === 'forbidden'
+          ? 'Нет доступа к этому произведению'
+          : errorKind === 'not-found'
+            ? 'Произведение не найдено'
+            : 'Не удалось загрузить произведение'
+      }}
+    </h1>
+    <p class="alert-error" role="alert">
+      {{
+        errorKind === 'forbidden'
+          ? 'Чужой черновик и мемориальный архив недоступны для редактирования.'
+          : errorKind === 'not-found'
+            ? 'Возможно, произведение было удалено или ссылка устарела.'
+            : 'Проверьте соединение и повторите позже.'
+      }}
+    </p>
+    <a class="btn btn-primary" routerLink="/studio">К списку студии</a>
+  </header>
+} @else if (!workId()) {
+  <header class="page-header">
+    <span class="eyebrow">Новый черновик</span>
+    <h1>Новое произведение</h1>
+    <p class="lead">
+      Сначала заполните карточку. Текст, главы и иллюстрации появятся на следующем шаге.
+    </p>
+  </header>
+  <form
+    class="card form-stack metadata-form"
+    [formGroup]="workForm"
+    (ngSubmit)="createWork()"
+    aria-labelledby="new-work-fields-title"
+  >
+    <h2 id="new-work-fields-title">Метаданные произведения</h2>
+    <div class="field">
+      <label for="new-title">Название (обязательно)</label>
+      <input id="new-title" formControlName="title" required maxlength="300" />
+    </div>
+    <div class="field">
+      <label for="new-type">Тип произведения</label>
+      <select id="new-type" formControlName="type">
+        <option value="poem">Стихотворение</option>
+        <option value="longPoem">Поэма</option>
+        <option value="prose">Проза</option>
+        <option value="collection">Сборник</option>
+        <option value="book">Книга</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="new-annotation">Аннотация</label
+      ><textarea id="new-annotation" formControlName="annotation"></textarea>
+    </div>
+    <div class="field">
+      <label for="new-tags">Теги</label
+      ><input id="new-tags" formControlName="tags" aria-describedby="new-tags-hint" /><small
+        id="new-tags-hint"
+        >Теги через запятую, например: природа, зима</small
+      >
+    </div>
+    <div class="field">
+      <label for="new-year">Год издания (необязательно)</label
+      ><input id="new-year" type="number" min="1000" max="2100" formControlName="publicationYear" />
+    </div>
+    @if (workForm.controls.type.value === 'book' || workForm.controls.type.value === 'collection') {
+      <div class="field">
+        <label for="new-isbn">ISBN (необязательно, для книг)</label
+        ><input id="new-isbn" formControlName="isbn" autocomplete="off" />
+      </div>
+    }
+    <div class="field">
+      <label for="new-access">Доступ</label
+      ><select id="new-access" formControlName="accessModel">
+        <option value="free">Свободный текст</option>
+        <option value="paid">Платный текст</option>
+        <option value="metadataOnly">Только библиографическая карточка</option>
+      </select>
+    </div>
+    <div class="check-field">
+      <input id="new-restrict-copy" type="checkbox" formControlName="restrictCopying" /><label
+        for="new-restrict-copy"
+        >Ограничить ручное копирование (только для платных текстов)</label
+      >
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" [disabled]="loading()">
+        Создать черновик и перейти к главам</button
+      ><a class="btn" routerLink="/studio">Отмена</a>
+    </div>
+  </form>
+} @else if (work(); as currentWork) {
+  <header class="page-header editor-header">
+    <span class="eyebrow">{{ workTypeLabel(currentWork.type) }} · личный редактор</span>
+    <h1>{{ currentWork.title || 'Редактирование произведения' }}</h1>
+    <p class="badge">{{ workStatusLabel(currentWork) }}</p>
+    @if (currentWork.isMemorial) {
+      <p class="alert-notice">Мемориальный архив — редактируют только доверенные редакторы.</p>
+    }
+    @if (currentWork.deletedAt) {
+      <div class="alert-notice">
+        <p>
+          Произведение убрано и скрыто от читателей. Восстановите его перед дальнейшим
+          редактированием.
+        </p>
+        @if (canDeleteWork()) {
+          <button class="btn" type="button" (click)="restoreWork()">
+            Восстановить произведение
+          </button>
+        }
+      </div>
+    }
+    <div class="cluster">
+      <a class="btn" routerLink="/studio">К списку студии</a>
+      @if (currentWork.status === 'published' || currentWork.hasPublicText) {
+        <a class="btn" [routerLink]="['/works', currentWork.slug]">Публичная карточка</a>
+        <a class="btn" [routerLink]="['/read', currentWork.id]">Читалка</a>
+      }
+      @if (canDeleteWork() && !currentWork.deletedAt) {
+        <button
+          class="btn soft-delete-btn"
+          type="button"
+          (click)="openDeletion('work', currentWork.id, 'soft', $any($event.currentTarget))"
+        >
+          Убрать
+        </button>
+        <button
+          class="btn btn-danger hard-delete-btn"
+          type="button"
+          (click)="openDeletion('work', currentWork.id, 'hard', $any($event.currentTarget))"
+        >
+          Удалить полностью
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (currentWork.submissionStatus === 'rejected' && currentWork.moderationRejectionReason) {
+    <p class="alert-error" role="note">
+      Редакция отклонена. Причина: {{ currentWork.moderationRejectionReason }}
+    </p>
+  }
+
+  <details class="card metadata-panel" open>
+    <summary>Метаданные произведения</summary>
+    <form
+      class="form-stack metadata-form"
+      [formGroup]="workForm"
+      (ngSubmit)="saveMetadata()"
+      aria-label="Метаданные произведения"
+    >
+      <div class="field">
+        <label for="edit-title">Название (обязательно)</label
+        ><input id="edit-title" formControlName="title" required maxlength="300" />
+      </div>
+      <div class="field">
+        <label for="edit-type">Тип произведения</label
+        ><select id="edit-type" formControlName="type">
+          <option value="poem">Стихотворение</option>
+          <option value="longPoem">Поэма</option>
+          <option value="prose">Проза</option>
+          <option value="collection">Сборник</option>
+          <option value="book">Книга</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit-annotation">Аннотация</label
+        ><textarea id="edit-annotation" formControlName="annotation"></textarea>
+      </div>
+      <div class="field">
+        <label for="edit-tags">Теги</label
+        ><input id="edit-tags" formControlName="tags" aria-describedby="edit-tags-hint" /><small
+          id="edit-tags-hint"
+          >Теги через запятую, например: природа, зима</small
+        >
+      </div>
+      <div class="field">
+        <label for="edit-year">Год издания (необязательно)</label
+        ><input
+          id="edit-year"
+          type="number"
+          min="1000"
+          max="2100"
+          formControlName="publicationYear"
+        />
+      </div>
+      @if (
+        workForm.controls.type.value === 'book' || workForm.controls.type.value === 'collection'
+      ) {
+        <div class="field">
+          <label for="edit-isbn">ISBN (необязательно, для книг)</label
+          ><input id="edit-isbn" formControlName="isbn" autocomplete="off" />
+        </div>
+      }
+      <div class="field">
+        <label for="edit-access">Доступ</label
+        ><select id="edit-access" formControlName="accessModel">
+          <option value="free">Свободный текст</option>
+          <option value="paid">Платный текст</option>
+          <option value="metadataOnly">Только библиографическая карточка</option>
+        </select>
+      </div>
+      <div class="check-field">
+        <input id="edit-restrict-copy" type="checkbox" formControlName="restrictCopying" /><label
+          for="edit-restrict-copy"
+          >Ограничить ручное копирование (только для платных текстов)</label
+        >
+      </div>
+      <div class="check-field">
+        <input id="edit-completed" type="checkbox" formControlName="isCompleted" /><label
+          for="edit-completed"
+          >Произведение завершено</label
+        >
+      </div>
+      <p class="meta">
+        Постоянный адрес публичной карточки:
+        <span class="break-anywhere">/works/{{ currentWork.slug }}</span>
+      </p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">
+          Сохранить метаданные
+        </button>
+      </div>
+    </form>
+  </details>
+
+  <section class="card review-panel" aria-labelledby="review-title">
+    <h2 id="review-title">Публикация через модерацию</h2>
+    <p class="muted">
+      Проверяется новая редакция. Уже опубликованный текст остаётся прежним до одобрения.
+    </p>
+    <div class="check-field">
+      <input
+        id="rights-confirmed"
+        type="checkbox"
+        [ngModel]="rightsConfirmed()"
+        (ngModelChange)="rightsConfirmed.set($event)"
+        name="rightsConfirmed"
+      /><label for="rights-confirmed"
+        >Я подтверждаю наличие прав на публикацию этого текста и изображений</label
+      >
+    </div>
+    <button
+      class="btn btn-primary"
+      type="button"
+      [disabled]="!rightsConfirmed()"
+      (click)="submitReview()"
+    >
+      Отправить на модерацию
+    </button>
+    @if (!rightsConfirmed()) {
+      <p class="field-hint">Отметьте подтверждение прав перед отправкой.</p>
+    }
+    @if (reviewError()) {
+      <p class="alert-error" role="alert">
+        {{ reviewError() }}
+        @if (emailConfirmationRequired()) {
+          <a routerLink="/login">Перейти на страницу входа</a>
+        }
+      </p>
+    }
+  </section>
+
+  <section class="studio-workspace" aria-labelledby="parts-title">
+    <div class="workspace-heading">
+      <h2 id="parts-title">Главы и части</h2>
+      <p class="muted">Порядок меняется кнопками — drag-and-drop не требуется.</p>
+    </div>
+    <div class="workspace-grid">
+      <aside class="parts-sidebar card" aria-label="Список частей">
+        <form class="form-stack new-part-form" (ngSubmit)="addPart()" aria-label="Добавление части">
+          <div class="field">
+            <label for="new-part-title">Название новой главы</label
+            ><input
+              id="new-part-title"
+              name="newPartTitle"
+              required
+              [ngModel]="newPartTitle()"
+              (ngModelChange)="newPartTitle.set($event)"
+            />
+          </div>
+          @if (currentWork.accessModel === 'paid') {
+            <div class="check-field">
+              <input
+                id="new-part-preview"
+                type="checkbox"
+                name="newPartPreview"
+                [ngModel]="newPartPreview()"
+                (ngModelChange)="newPartPreview.set($event)"
+              /><label for="new-part-preview">Бесплатный фрагмент (превью)</label>
+            </div>
+          }
+          <button
+            class="btn btn-primary"
+            type="submit"
+            [disabled]="loading() || !newPartTitle().trim()"
+          >
+            {{ activeParts().length ? 'Добавить часть' : 'Добавить первую часть' }}
+          </button>
+        </form>
+        @if (!activeParts().length) {
+          <p class="alert-notice">
+            Добавьте первую часть или стихотворение. Название уже предложено в форме выше.
+          </p>
+        }
+        <ul class="part-list">
+          @for (part of activeParts(); track part.id) {
+            <li [class.selected]="selectedPartId() === part.id">
+              <button
+                class="part-select"
+                type="button"
+                [attr.aria-current]="selectedPartId() === part.id ? 'true' : null"
+                (click)="selectPart(part.id)"
+              >
+                <span>{{ part.title }}</span
+                ><small>{{ partStatusLabel(part) }}</small>
+              </button>
+              <div class="part-order-actions">
+                <button
+                  class="btn"
+                  type="button"
+                  [disabled]="$first"
+                  [attr.aria-label]="'Переместить главу ' + part.title + ' выше'"
+                  (click)="movePart(part, 'up')"
+                >
+                  Выше
+                </button>
+                <button
+                  class="btn"
+                  type="button"
+                  [disabled]="$last"
+                  [attr.aria-label]="'Переместить главу ' + part.title + ' ниже'"
+                  (click)="movePart(part, 'down')"
+                >
+                  Ниже
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (deletedParts().length) {
+          <h3>Убранные главы</h3>
+          <ul class="part-list deleted-part-list">
+            @for (part of deletedParts(); track part.id) {
+              <li [class.selected]="selectedPartId() === part.id">
+                <button
+                  class="part-select"
+                  type="button"
+                  [attr.aria-current]="selectedPartId() === part.id ? 'true' : null"
+                  (click)="selectPart(part.id)"
+                >
+                  <span>{{ part.title }}</span
+                  ><small>Убрана</small>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+
+      <div class="part-workspace card">
+        @if (partLoading()) {
+          <p role="status">Загружаем часть и версии…</p>
+        }
+        @if (partError()) {
+          <p class="alert-error" role="alert">{{ partError() }}</p>
+        }
+        @if (selectedPart(); as part) {
+          <section class="part-settings" aria-labelledby="selected-part-title">
+            <h2 id="selected-part-title">{{ part.title }}</h2>
+            <form
+              class="form-stack"
+              (ngSubmit)="savePartDetails()"
+              aria-label="Настройки выбранной части"
+            >
+              <div class="field">
+                <label for="selected-part-name">Название части</label
+                ><input
+                  id="selected-part-name"
+                  name="selectedPartName"
+                  required
+                  [ngModel]="partTitle()"
+                  (ngModelChange)="partTitle.set($event)"
+                />
+              </div>
+              @if (currentWork.accessModel === 'paid') {
+                <div class="check-field">
+                  <input
+                    id="selected-part-preview"
+                    type="checkbox"
+                    name="selectedPartPreview"
+                    [ngModel]="partPreview()"
+                    (ngModelChange)="partPreview.set($event)"
+                  /><label for="selected-part-preview">Бесплатный фрагмент (превью)</label>
+                </div>
+              }
+              <div class="form-actions">
+                <button class="btn" type="submit">Сохранить название</button>
+              </div>
+            </form>
+            @if (canDeleteWork()) {
+              <div class="cluster part-delete-actions">
+                @if (!part.deletedAt) {
+                  <button
+                    class="btn soft-delete-btn"
+                    type="button"
+                    (click)="openDeletion('part', part.id, 'soft', $any($event.currentTarget))"
+                  >
+                    Убрать главу
+                  </button>
+                  <button
+                    class="btn btn-danger hard-delete-btn"
+                    type="button"
+                    (click)="openDeletion('part', part.id, 'hard', $any($event.currentTarget))"
+                  >
+                    Удалить главу полностью
+                  </button>
+                } @else {
+                  <button class="btn" type="button" (click)="restorePart(part.id)">
+                    Восстановить главу
+                  </button>
+                  <button
+                    class="btn btn-danger hard-delete-btn"
+                    type="button"
+                    (click)="openDeletion('part', part.id, 'hard', $any($event.currentTarget))"
+                  >
+                    Удалить главу полностью
+                  </button>
+                }
+              </div>
+            }
+          </section>
+
+          @if (part.deletedAt) {
+            <div class="alert-notice">
+              <h3>Глава убрана</h3>
+              <p>
+                Она скрыта из публичного оглавления. Редактор блоков недоступен до восстановления.
+              </p>
+              @if (canDeleteWork()) {
+                <button class="btn" type="button" (click)="restorePart(part.id)">
+                  Восстановить главу
+                </button>
+              }
+            </div>
+          } @else if (!partLoading() && !partError()) {
+            <div class="editor-switch" role="group" aria-label="Режим рабочей области">
+              <button
+                class="btn"
+                type="button"
+                [attr.aria-pressed]="editorMode() === 'editor'"
+                (click)="editorMode.set('editor')"
+              >
+                Редактор блоков
+              </button>
+              <button
+                class="btn preview-mode-btn"
+                type="button"
+                [attr.aria-pressed]="editorMode() === 'preview'"
+                (click)="editorMode.set('preview')"
+              >
+                Предпросмотр
+              </button>
+            </div>
+
+            @if (localBackup()) {
+              <div class="alert-notice local-backup">
+                <p>
+                  Найдена более новая несохранённая локальная копия от
+                  {{ localBackup()!.savedAt | date: 'medium' }}.
+                </p>
+                <button class="btn" type="button" (click)="restoreLocalBackup()">
+                  Восстановить несохранённую локальную копию
+                </button>
+              </div>
+            }
+
+            @if (editorMode() === 'preview') {
+              <section class="draft-preview" aria-labelledby="draft-preview-title">
+                <p class="alert-notice" id="draft-preview-title">
+                  Предпросмотр черновика — эта редакция не опубликована и видна только вам.
+                </p>
+                <app-block-view [blocks]="blocks()" />
+              </section>
+            } @else {
+              <div class="save-toolbar">
+                <div class="cluster">
+                  <button
+                    class="btn btn-primary save-draft-btn"
+                    type="button"
+                    [disabled]="isSaving()"
+                    (click)="saveDraftNow()"
+                  >
+                    Сохранить черновик сейчас
+                  </button>
+                  @if (canUndoBlockRemoval()) {
+                    <button class="btn" type="button" (click)="restoreRemovedBlock()">
+                      Вернуть удалённый блок
+                    </button>
+                  }
+                </div>
+                <p class="save-status" role="status">
+                  {{
+                    isSaving()
+                      ? 'Сохраняем…'
+                      : isDirty()
+                        ? 'Есть несохранённые изменения'
+                        : lastSavedAt()
+                          ? 'Черновик сохранён в ' + (lastSavedAt() | date: 'HH:mm')
+                          : 'Черновик ещё не сохранён на сервере'
+                  }}
+                </p>
+                @if (saveError()) {
+                  <p class="alert-error save-error" role="alert">{{ saveError() }}</p>
+                }
+                <div class="field">
+                  <label for="change-summary">Краткое описание правки</label
+                  ><input
+                    id="change-summary"
+                    [ngModel]="changeSummary()"
+                    (ngModelChange)="changeSummary.set($event)"
+                  />
+                </div>
+              </div>
+
+              <div class="block-add-panel" role="group" aria-label="Добавить блок">
+                <button class="btn" type="button" (click)="addBlock('text')">+ Абзац</button
+                ><button class="btn" type="button" (click)="addBlock('heading')">+ Заголовок</button
+                ><button class="btn" type="button" (click)="addBlock('quote')">+ Цитата</button
+                ><button class="btn" type="button" (click)="addBlock('footnote')">+ Сноска</button
+                ><button
+                  class="btn add-image-btn"
+                  type="button"
+                  [attr.aria-expanded]="imagePickerOpen()"
+                  aria-controls="image-picker"
+                  (click)="addBlock('image')"
+                >
+                  + Изображение</button
+                ><button class="btn" type="button" (click)="addBlock('pageBreak')">
+                  + Разрыв страницы
+                </button>
+              </div>
+
+              @if (imagePickerOpen()) {
+                <section
+                  class="image-picker card-muted"
+                  id="image-picker"
+                  aria-labelledby="image-picker-title"
+                >
+                  <div class="image-picker-heading">
+                    <h3 id="image-picker-title">Добавить изображение</h3>
+                    <button class="btn" type="button" (click)="imagePickerOpen.set(false)">
+                      Скрыть выбор изображения
+                    </button>
+                  </div>
+                  <fieldset>
+                    <legend>Способ добавления изображения</legend>
+                    <div class="check-field">
+                      <input
+                        id="image-mode-upload"
+                        type="radio"
+                        name="imageMode"
+                        value="upload"
+                        [checked]="imageMode() === 'upload'"
+                        (change)="imageMode.set('upload')"
+                      /><label for="image-mode-upload"
+                        >Загрузить файл в Memorial (рекомендуется)</label
+                      >
+                    </div>
+                    <div class="check-field">
+                      <input
+                        id="image-mode-external"
+                        type="radio"
+                        name="imageMode"
+                        value="external"
+                        [checked]="imageMode() === 'external'"
+                        (change)="imageMode.set('external')"
+                      /><label for="image-mode-external">Внешняя ссылка HTTPS</label>
+                    </div>
+                  </fieldset>
+                  @if (imageMode() === 'upload') {
+                    <div class="field">
+                      <label for="image-file-input"
+                        >Файл изображения (JPEG, PNG или WebP, без SVG)</label
+                      ><input
+                        id="image-file-input"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        (change)="onImageFileChange($event)"
+                      />
+                    </div>
+                    <div class="check-field">
+                      <input
+                        id="image-private"
+                        type="checkbox"
+                        [ngModel]="imagePrivate()"
+                        (ngModelChange)="imagePrivate.set($event)"
+                      /><label for="image-private">Приватное изображение черновика</label>
+                    </div>
+                    <p class="field-hint">
+                      В черновике видно только вам; при публикации главы открытые иллюстрации станут
+                      доступны читателям.
+                    </p>
+                  } @else {
+                    <div class="alert-notice external-media-warning">
+                      <strong>Внешний источник не гарантирует доступность и приватность.</strong>
+                      <p>
+                        Выключенный компьютер, смена IP или запрет внешних вставок сломают картинку.
+                        Чужой сервер увидит IP и время обращений читателей. Не используйте такую
+                        ссылку как единственную копию архива.
+                      </p>
+                    </div>
+                    <div class="field">
+                      <label for="external-image-url">Публичная HTTPS-ссылка на изображение</label
+                      ><input
+                        id="external-image-url"
+                        type="url"
+                        inputmode="url"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        [ngModel]="externalUrl()"
+                        (ngModelChange)="externalUrl.set($event)"
+                        aria-describedby="external-url-hint"
+                      /><small id="external-url-hint"
+                        >Только https://, без localhost и внутренних сетевых адресов</small
+                      >
+                    </div>
+                  }
+                  <div class="field">
+                    <label for="image-alt">Alt-текст изображения (обязательно)</label
+                    ><textarea
+                      id="image-alt"
+                      required
+                      [ngModel]="imageAlt()"
+                      (ngModelChange)="imageAlt.set($event)"
+                    ></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="image-caption">Подпись</label
+                    ><input
+                      id="image-caption"
+                      [ngModel]="imageCaption()"
+                      (ngModelChange)="imageCaption.set($event)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="image-source">Источник</label
+                    ><input
+                      id="image-source"
+                      [ngModel]="imageSource()"
+                      (ngModelChange)="imageSource.set($event)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="image-rights">Права на изображение (обязательно)</label
+                    ><input
+                      id="image-rights"
+                      required
+                      [ngModel]="imageRights()"
+                      (ngModelChange)="imageRights.set($event)"
+                      aria-describedby="image-rights-hint"
+                    /><small id="image-rights-hint"
+                      >Например: моё фото, CC BY 4.0 или другое подтверждённое право</small
+                    >
+                  </div>
+                  @if (imageBusy()) {
+                    <progress aria-label="Загрузка изображения"></progress>
+                    <p role="status">{{ imageStatus() }}</p>
+                  } @else if (imageStatus()) {
+                    <p role="status">{{ imageStatus() }}</p>
+                  }
+                  @if (imageError()) {
+                    <p class="alert-error" role="alert">{{ imageError() }}</p>
+                  }
+                  <button
+                    class="btn btn-primary"
+                    type="button"
+                    [disabled]="imageBusy()"
+                    (click)="addImageFromPicker()"
+                  >
+                    {{
+                      imageMode() === 'upload'
+                        ? 'Загрузить и вставить'
+                        : 'Проверить и вставить внешнее изображение'
+                    }}
+                  </button>
+                </section>
+              }
+
+              <div class="block-list">
+                @for (block of blocks(); track block.blockId) {
+                  <fieldset class="block-editor" [attr.data-block-id]="block.blockId">
+                    <legend>
+                      Блок {{ $index + 1 }} ·
+                      {{
+                        block.type === 'text'
+                          ? 'Абзац'
+                          : block.type === 'heading'
+                            ? 'Заголовок'
+                            : block.type === 'quote'
+                              ? 'Цитата'
+                              : block.type === 'footnote'
+                                ? 'Сноска'
+                                : block.type === 'image'
+                                  ? 'Изображение'
+                                  : 'Разрыв страницы'
+                      }}
+                    </legend>
+                    @if (
+                      block.type === 'text' || block.type === 'quote' || block.type === 'footnote'
+                    ) {
+                      <div class="field">
+                        <label [for]="'block-text-' + block.blockId">Текст блока</label
+                        ><textarea
+                          [id]="'block-text-' + block.blockId"
+                          [ngModel]="block.text"
+                          (ngModelChange)="onBlockTextChange(block.blockId, $event)"
+                        ></textarea>
+                      </div>
+                    }
+                    @if (block.type === 'heading') {
+                      <div class="field">
+                        <label [for]="'block-heading-' + block.blockId">Текст заголовка</label
+                        ><input
+                          [id]="'block-heading-' + block.blockId"
+                          [ngModel]="block.text"
+                          (ngModelChange)="onBlockTextChange(block.blockId, $event)"
+                        />
+                      </div>
+                      <div class="field">
+                        <label [for]="'block-level-' + block.blockId">Уровень заголовка</label
+                        ><select
+                          [id]="'block-level-' + block.blockId"
+                          [ngModel]="block.level"
+                          (ngModelChange)="updateBlock(block.blockId, { level: $event })"
+                        >
+                          <option [ngValue]="2">2 (подраздел)</option>
+                          <option [ngValue]="3">3 (подпункт)</option>
+                        </select>
+                      </div>
+                    }
+                    @if (block.type === 'pageBreak') {
+                      <p>Условный разрыв страницы (в читалке отображается как разделитель).</p>
+                    }
+                    @if (block.type === 'image') {
+                      @if (safeImageUrl(block); as imageUrl) {
+                        @if (!imageErrors().has(block.blockId)) {
+                          <img
+                            class="editor-image"
+                            [src]="imageUrl"
+                            [alt]="block.alt || ''"
+                            [attr.width]="block.width"
+                            [attr.height]="block.height"
+                            loading="lazy"
+                            (error)="markBlockImageError(block.blockId)"
+                          />
+                        } @else {
+                          <p class="alert-error" role="alert">
+                            Изображение недоступно (ошибка загрузки внешнего/медиаисточника).
+                            <a [href]="imageUrl" rel="ugc nofollow noopener">Открыть источник</a>
+                          </p>
+                        }
+                      }
+                      @if (block.isExternal) {
+                        <p class="alert-notice">
+                          Внешний источник: доступность картинки и приватность читателей зависят от
+                          сервера автора ссылки.
+                        </p>
+                      }
+                      <div class="field">
+                        <label [for]="'block-alt-' + block.blockId"
+                          >Alt-текст (обязателен для скринридера)</label
+                        ><textarea
+                          [id]="'block-alt-' + block.blockId"
+                          [ngModel]="block.alt"
+                          (ngModelChange)="updateBlock(block.blockId, { alt: $event })"
+                          [attr.aria-invalid]="!block.alt?.trim()"
+                        ></textarea>
+                      </div>
+                      <div class="field">
+                        <label [for]="'block-caption-' + block.blockId">Подпись</label
+                        ><input
+                          [id]="'block-caption-' + block.blockId"
+                          [ngModel]="block.caption"
+                          (ngModelChange)="updateBlock(block.blockId, { caption: $event })"
+                        />
+                      </div>
+                      <div class="field">
+                        <label [for]="'block-source-' + block.blockId">Источник</label
+                        ><input
+                          [id]="'block-source-' + block.blockId"
+                          [ngModel]="block.source"
+                          (ngModelChange)="updateBlock(block.blockId, { source: $event })"
+                        />
+                      </div>
+                      <div class="field">
+                        <label [for]="'block-rights-' + block.blockId">Права</label
+                        ><input
+                          [id]="'block-rights-' + block.blockId"
+                          [ngModel]="block.rights"
+                          (ngModelChange)="updateBlock(block.blockId, { rights: $event })"
+                        />
+                      </div>
+                    }
+                    <div class="block-actions cluster">
+                      <button
+                        class="btn"
+                        type="button"
+                        [disabled]="$first"
+                        [attr.aria-label]="'Переместить блок ' + ($index + 1) + ' выше'"
+                        (click)="moveBlock($index, 'up')"
+                      >
+                        Выше</button
+                      ><button
+                        class="btn"
+                        type="button"
+                        [disabled]="$last"
+                        [attr.aria-label]="'Переместить блок ' + ($index + 1) + ' ниже'"
+                        (click)="moveBlock($index, 'down')"
+                      >
+                        Ниже</button
+                      ><button
+                        class="btn btn-danger"
+                        type="button"
+                        [attr.aria-label]="'Удалить блок ' + ($index + 1)"
+                        (click)="removeBlock($index)"
+                      >
+                        Удалить блок
+                      </button>
+                    </div>
+                  </fieldset>
+                }
+              </div>
+            }
+
+            <details class="versions-panel">
+              <summary>Версии части ({{ versions().length }})</summary>
+              @if (!versions().length) {
+                <p>Сохранённых версий пока нет.</p>
+              }
+              <ul class="version-list">
+                @for (version of versions(); track version.id) {
+                  <li>
+                    <div>
+                      <strong>Версия {{ version.versionNumber }}</strong> ·
+                      {{ version.createdAt | date: 'medium' }}
+                      <p>{{ version.changeSummary || '—' }}</p>
+                      @if (version.isCurrentPublished) {
+                        <span class="badge">Опубликованная сейчас</span>
+                      }
+                      @if (version.isDraft) {
+                        <span class="badge">Черновик</span>
+                      }
+                    </div>
+                    <button class="btn" type="button" (click)="restoreVersion(version.id)">
+                      Восстановить в черновик
+                    </button>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        } @else if (!partLoading()) {
+          <p class="muted">Выберите существующую часть или добавьте первую слева.</p>
+        }
+      </div>
+    </div>
+  </section>
+} @else if (loading()) {
+  <p role="status">Загружаем произведение…</p>
+}
+
+<app-deletion-dialogs #deletionDialogs (completed)="onDeletionCompleted($event)" />

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Литературная платформа — главная | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Memorial</strong><small>Литературная платформа</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul><li><a href="memorial.html">Мемориал</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html">Читалка</a></li><li><a href="achievements.html">Достижения</a></li><li><a href="moderation.html">Модерация</a></li></ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell">
+    <section class="hero" aria-labelledby="home-title">
+      <div><span class="eyebrow">Общая домашняя страница</span><h1 id="home-title">Найдите книгу,<br>которая останется</h1><p class="lead">Читайте авторов, собирайте свою библиотеку и публикуйте собственные произведения. Мемориал Валерия Егоровича Свистунова находится в отдельном разделе.</p><div class="hero-actions"><a class="button primary" href="catalog.html">Смотреть каталог</a><a class="button" href="memorial.html">Перейти в мемориал</a></div></div>
+      <figure class="hero-note"><blockquote>«У каждой книги есть читатель, который ещё не знает о ней».</blockquote><figcaption>Демонстрационная подпись главной литературной платформы</figcaption></figure>
+    </section>
+
+    <section class="section" aria-labelledby="home-recs-title">
+      <div class="section-heading"><div><span class="eyebrow">Персональная полка</span><h2 id="home-recs-title">Начать чтение</h2></div><p>Рекомендации по темам, завершённым книгам и избранному. Для нового пользователя — разнообразная редакционная подборка.</p></div>
+      <div class="card-grid">
+        <article class="card"><span class="badge success">Архив · отдельный контур</span><h3>Уходя, оглянись</h3><p>Валерий Егорович Свистунов · книга 1990 года по проверенной библиографии.</p><a class="link-arrow" href="memorial.html">Перейти в мемориал</a></article>
+        <article class="card"><span class="badge info">Обычная книга</span><h3>Стеклянный берег</h3><p>Демонстрационная семейная проза · 12 глав · завершено.</p><a class="link-arrow" href="reader.html">Читать фрагмент</a></article>
+        <article class="card"><span class="badge">Современная поэзия</span><h3>Тетрадь дождя</h3><p>Демонстрационный сборник · отдельные стихотворения и подписка на автора.</p><a class="link-arrow" href="catalog.html">Открыть каталог</a></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="author-cta-title">
+      <article class="card muted-card spread cluster"><div><span class="eyebrow">Авторам</span><h2 id="author-cta-title">Ваша следующая глава начинается здесь</h2><p class="muted">Черновики, текстовые и графические блоки, версии, предпросмотр и понятная модерация.</p></div><button class="button primary" type="button" data-demo-action="Демо: после регистрации откроется редактор нового произведения.">Создать произведение</button></article>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><span>Memorial · литературная платформа и отдельный мемориальный архив</span><nav aria-label="Главная"><ul><li><a href="index.html">Обзор прототипов</a></li><li><a href="memorial.html">О Валерии Свистунове</a></li><li><a href="catalog.html">Все книги</a></li></ul></nav></div></footer>
+</body>
+</html>

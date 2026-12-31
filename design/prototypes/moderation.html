@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Модерация и моратории | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Memorial</strong><small>Модерация и права</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul><li><a href="memorial.html">Мемориал</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html">Читалка</a></li><li><a href="achievements.html">Достижения</a></li><li><a href="moderation.html" aria-current="page">Модерация</a></li></ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell">
+    <section class="section" aria-labelledby="moderation-title">
+      <span class="eyebrow">Модератор · интерфейс полномочий</span>
+      <h1 id="moderation-title">Пауза для проверки,<br>а не исчезновение</h1>
+      <p class="lead">Модератор накладывает и снимает мораторий, но не удаляет произведения. Автор удаляет только свои работы; администратор проходит отдельную проверку.</p>
+    </section>
+
+    <div class="moderation-layout section">
+      <section aria-labelledby="queue-title">
+        <div class="section-heading"><div><span class="eyebrow">Очередь</span><h2 id="queue-title">Жалобы и проверки</h2></div></div>
+        <div class="queue-list">
+          <article class="queue-item active"><span class="badge warning">Жалоба на содержание</span><h3>Тетрадь дождя · глава 4</h3><p>2 жалобы · проверка фрагмента и возрастной маркировки</p><p>Назначено вам · 18 минут назад</p></article>
+          <article class="queue-item"><span class="badge info">Права на текст</span><h3>Стеклянный берег · книга</h3><p>Нужно подтверждение права публикации</p><p>В очереди · 1 час назад</p></article>
+          <article class="queue-item"><span class="badge">Возрастная маркировка</span><h3>После полуночи · сборник</h3><p>Автор изменил аннотацию после первичной проверки</p><p>В очереди · 3 часа назад</p></article>
+        </div>
+        <aside class="card info section" aria-labelledby="rights-title"><h3 id="rights-title">Права модератора</h3><p>Доступны: мораторий, изменение срока, примечание и снятие ограничения. Недоступны: soft delete и hard delete. Backend вернёт 403 даже при прямом вызове API.</p></aside>
+      </section>
+
+      <section class="card" aria-labelledby="moratorium-title">
+        <span class="badge warning">Выбрано: глава 4</span>
+        <h2 id="moratorium-title">Наложить мораторий</h2>
+        <p class="muted">Публикация сразу исчезнет из каталога, поиска и рекомендаций. Автор увидит причину и сможет отправить исправление.</p>
+        <form class="form-grid" data-moratorium-form>
+          <div class="field"><label for="moratorium-target">Объект</label><select id="moratorium-target" name="target"><option value="chapter-4">Глава 4 · «После дождя»</option><option value="book">Вся книга · «Тетрадь дождя»</option></select></div>
+          <div class="field"><label for="moratorium-category">Категория проверки</label><select id="moratorium-category" name="category"><option>Неприемлемое содержимое</option><option>Права на публикацию</option><option>Возрастная маркировка</option><option>Другая жалоба</option></select></div>
+          <div class="field"><label for="moratorium-duration">Срок</label><select id="moratorium-duration" name="duration"><option value="12h">12 часов</option><option value="24h">24 часа</option><option value="48h" selected>48 часов — по умолчанию</option><option value="72h">3 дня</option><option value="7d">7 дней — максимум</option><option value="indefinite">Пока не сниму</option></select><small>Ограниченный срок: от 12 часов до 7 дней. Бессрочный вариант не истекает автоматически.</small></div>
+          <div class="field"><label for="moratorium-reason">Обоснование для автора</label><textarea id="moratorium-reason" name="reason" required minlength="12" aria-describedby="reason-hint">Требуется проверка фрагмента после жалобы читателя.</textarea><small id="reason-hint">Без оскорблений и неясных формулировок. Внутренние доказательства прикрепляются отдельно.</small></div>
+          <div class="field"><label for="moratorium-note">Внутренняя заметка</label><textarea id="moratorium-note" name="note">Проверить первоисточник и две связанные жалобы.</textarea></div>
+          <div class="form-actions"><button class="button primary" type="submit">Применить мораторий</button><button class="button" type="button" data-demo-action="Демо: мораторий снят, прежняя опубликованная версия возвращена после переиндексации.">Снять текущий</button></div>
+        </form>
+        <p class="permission-note" data-moratorium-result role="status">Новых действий в этой демонстрации пока нет.</p>
+      </section>
+    </div>
+
+    <section class="section" aria-labelledby="delete-title">
+      <div class="section-heading"><div><span class="eyebrow">Отдельный режим автора</span><h2 id="delete-title">Убрать или удалить полностью</h2></div><p>Это действия автора над собственной книгой, а не модератора. Администратор имеет аналогичные права после дополнительной проверки.</p></div>
+      <div class="stack">
+        <article class="card object-summary"><div><span class="badge success">Вы владелец</span><h3>Тетрадь дождя · книга</h3><p class="muted">12 глав · 34 изображения · 8 комментариев · 126 записей библиотеки</p></div><div class="delete-actions"><button class="button" type="button" data-demo-action="Демо: книга скрыта с возможностью восстановления. Поиск и рекомендации обновлены.">Убрать</button><button class="button danger" type="button" data-hard-delete data-kind="книгу" data-title="Тетрадь дождя" data-scope="12 глав · 34 изображения · 8 комментариев · 126 записей библиотеки">Удалить полностью</button></div></article>
+        <article class="card object-summary"><div><span class="badge success">Вы владелец</span><h3>Глава 4 · «После дождя»</h3><p class="muted">3 версии · 4 изображения · 2 комментария · позиции чтения</p></div><div class="delete-actions"><button class="button" type="button" data-demo-action="Демо: глава скрыта с сохранением прежнего порядка и версий.">Убрать</button><button class="button danger" type="button" data-hard-delete data-kind="главу" data-title="После дождя" data-scope="3 версии · 4 изображения · 2 комментария · связанные позиции чтения">Удалить полностью</button></div></article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="delete-preview" aria-labelledby="delete-preview-title">
+    <h1 id="delete-preview-title">Удалить объект?</h1>
+    <p>Первое подтверждение. Объект: <strong id="delete-object-name"></strong></p>
+    <p class="dialog-stats" id="delete-object-scope"></p>
+    <p>Содержимое исчезнет без возможности восстановления. Модератору такое действие недоступно.</p>
+    <form method="dialog"><div class="form-actions"><button class="button danger" value="continue">Продолжить</button><button class="button primary" value="cancel" autofocus>Отмена</button></div></form>
+  </dialog>
+
+  <dialog id="delete-confirm" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-instruction">
+    <h1 id="delete-confirm-title">Подтверждение удаления</h1>
+    <p id="delete-confirm-instruction"></p>
+    <form method="dialog" class="form-grid">
+      <div class="field"><label for="delete-title-input">Точное название</label><input id="delete-title-input" name="title" required autocomplete="off"></div>
+      <p class="small muted">Второе подтверждение активируется только при точном совпадении. В production для опубликованной книги также потребуется повторный вход.</p>
+      <div class="form-actions"><button class="button danger" id="final-delete-button" value="delete" disabled>Удалить навсегда</button><button class="button primary" value="cancel" autofocus>Отмена</button></div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer"><div class="footer-inner"><span>Действия демонстрационные · реальные данные не изменяются</span><nav aria-label="Модерация"><ul><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html">Читалка</a></li></ul></nav></div></footer>
+</body>
+</html>

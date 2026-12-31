@@ -1,0 +1,129 @@
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.32fr);
+  gap: 3rem;
+  align-items: end;
+  padding-block: clamp(1.5rem, 5vw, 5rem) clamp(2.5rem, 6vw, 5.5rem);
+  border-block-end: 1px solid var(--border-strong);
+}
+
+.home-hero__copy h1 {
+  max-inline-size: 12ch;
+  margin-block-end: 1.25rem;
+  font-size: clamp(2.8rem, 2rem + 4vw, 5.7rem);
+  line-height: 0.98;
+}
+
+.home-hero__copy .lead {
+  max-inline-size: 42rem;
+  margin-block-end: 1.75rem;
+}
+
+.home-hero__note {
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.home-hero__note p {
+  margin-block: 0.6rem;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+.home-hero__note span:last-child {
+  font-size: 0.9rem;
+}
+
+.home-hero__number {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-section {
+  margin-block-start: clamp(2.75rem, 6vw, 5rem);
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.section-heading h2 {
+  margin-block-end: 0;
+}
+
+.section-heading > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0 1.25rem;
+}
+
+.memorial-teaser {
+  max-inline-size: 52rem;
+  margin: clamp(3rem, 7vw, 6rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-block: 1px solid var(--border-strong);
+  text-align: center;
+}
+
+.memorial-teaser h2 {
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.8rem);
+}
+
+.memorial-teaser p {
+  max-inline-size: 58ch;
+  margin-inline: auto;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+}
+
+.memorial-teaser__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  font-weight: 650;
+}
+
+.public-notice,
+.loading-copy {
+  margin-block-start: 2rem;
+  padding: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface-muted);
+}
+
+@media (max-width: 720px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .home-hero__copy h1 {
+    font-size: clamp(2.65rem, 13vw, 4.2rem);
+  }
+
+  .home-hero__note {
+    max-inline-size: 25rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-hero__copy h1 {
+    font-size: 2.45rem;
+  }
+}

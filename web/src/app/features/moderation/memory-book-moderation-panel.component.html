@@ -1,0 +1,47 @@
+<section class="moderation-panel" aria-labelledby="memory-moderation-title">
+  <h2 id="memory-moderation-title">Премодерация книги памяти</h2>
+  <p>Книга памяти всегда проходит премодерацию. Ни модератор, ни администратор не удаляют записи книги памяти — можно одобрить, отклонить с причиной или вернуть на проверку (это сразу скрывает запись с публичной страницы, сохраняя историю).</p>
+  <div class="panel-error alert-error" role="alert">{{ error() }}</div>
+  <div class="panel-notice alert-success" role="status">{{ notice() }}</div>
+  <div class="field">
+    <label for="memory-book-status">Статус записей</label>
+    <select id="memory-book-status" [value]="statusFilter()" (change)="updateStatus($event)">
+      <option value="pending" [selected]="statusFilter() === 'pending'">Ожидают премодерации</option>
+      <option value="approved" [selected]="statusFilter() === 'approved'">Одобренные</option>
+      <option value="rejected" [selected]="statusFilter() === 'rejected'">Отклонённые</option>
+      <option value="" [selected]="statusFilter() === ''">Все</option>
+    </select>
+  </div>
+  @if (loading()) {<p role="status">Загружаем записи книги памяти…</p>}
+  @if (!loading() && !items().length) {<p class="muted">Записей с этим статусом нет.</p>}
+  <ul class="moderation-list">
+    @for (entry of items(); track entry.id) {
+      <li>
+        <div class="cluster"><strong>{{ entry.authorDisplayName }}</strong><time [attr.datetime]="entry.createdAt">{{ entry.createdAt | date: 'medium' }}</time></div>
+        <p class="badge">{{ memoryBookStatusLabel(entry.status) }}</p>
+        @if (entry.spamSuspected) {<p class="spam-warning"><strong>Возможный спам</strong> (сработал honeypot — решение принимает человек).</p>}
+        <p class="moderation-text">{{ entry.text }}</p>
+        @if (entry.moderationReason) {<p>Причина/комментарий модерации: {{ entry.moderationReason }}</p>}
+        <div class="panel-actions">
+          @if (entry.status !== 'approved') {<button class="btn btn-primary" type="button" [disabled]="busy()" (click)="approve(entry)">Одобрить</button>}
+          @if (entry.status !== 'rejected') {<button class="btn" type="button" (click)="openReject(entry)">Отклонить с причиной</button>}
+          @if (entry.status === 'approved') {<button class="btn" type="button" [disabled]="busy()" (click)="returnToPending(entry)">Вернуть на премодерацию</button>}
+        </div>
+      </li>
+    }
+  </ul>
+
+  <dialog #rejectDialog aria-labelledby="memory-reject-title">
+    <form class="dialog-form" method="post" action="" novalidate (submit)="submitReject($event)">
+      <h3 id="memory-reject-title">Отклонить запись с причиной</h3>
+      <div class="field">
+        <label for="memory-reject-reason">Причина отклонения (обязательно)</label>
+        <textarea id="memory-reject-reason" rows="4" [value]="rejectReason()" (input)="updateRejectReason($event)"></textarea>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" type="button" (click)="rejectDialog.close()">Отмена</button>
+        <button class="btn btn-primary memory-reject-confirm" type="submit" [disabled]="rejectReason().trim().length < 3 || busy()">Отклонить с причиной</button>
+      </div>
+    </form>
+  </dialog>
+</section>

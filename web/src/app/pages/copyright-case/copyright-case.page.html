@@ -1,0 +1,288 @@
+<header class="page-header">
+  <span class="eyebrow">Приватный контур рассмотрения</span>
+  <h1>{{ view() ? 'Дело ' + view()!.caseNumber : 'Дело о правах' }}</h1>
+  @if (view(); as current) {
+    <p class="lead">Заявитель: {{ current.claimantPublicName }} · Подано {{ current.createdAt | date: 'medium' }}</p>
+    <p class="viewer-note">{{ viewerRoleLabel(current.viewerRole) }}</p>
+  } @else {
+    <p class="lead">Откройте дело по приватной ссылке из письма или войдите в аккаунт стороны.</p>
+  }
+</header>
+
+<div class="case-layout">
+  <div class="inline-error alert-error" role="alert">{{ actionError() }}</div>
+  <div class="inline-notice alert-success" role="status">{{ notice() }}</div>
+
+  @if (confirmToken() && !emailConfirmationDone()) {
+    <section class="card stack case-card" aria-labelledby="confirm-email-title">
+      <h2 id="confirm-email-title">Подтверждение email заявителя</h2>
+      <p>Вы открыли ссылку подтверждения адреса электронной почты. Нажмите кнопку, чтобы подтвердить email по этой ссылке.</p>
+      <button class="btn btn-primary" type="button" [disabled]="confirmingEmail()" (click)="confirmEmail()">
+        {{ confirmingEmail() ? 'Подтверждаем…' : 'Подтвердить email' }}
+      </button>
+    </section>
+  } @else if (emailConfirmationDone()) {
+    <p class="alert-success" role="status">Email заявителя подтверждён.</p>
+  }
+
+  @if (isLoading()) {
+    <p role="status">Загружаем сведения дела…</p>
+  }
+
+  @if (!view() && !isLoading()) {
+    <section class="card stack case-card access-form" aria-labelledby="case-access-title">
+      <h2 id="case-access-title">Доступ к приватному делу</h2>
+      @if (serverRender()) {
+        <p>Откройте дело по приватной ссылке из письма или войдите в аккаунт стороны.</p>
+      } @else {
+        <p>Введите токен из письма или вставьте приватную ссылку целиком. Токен хранится только в памяти этой страницы.</p>
+        <div class="field">
+          <label for="case-access-token-input">Приватный токен доступа из письма (ссылка доступа)</label>
+          <input id="case-access-token-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none"
+            spellcheck="false" [value]="tokenDraft()" (input)="updateTokenDraft($event)" />
+        </div>
+        <button class="btn btn-primary" type="button" [disabled]="!tokenDraft().trim() || isLoading()" (click)="openWithToken()">Открыть дело</button>
+      }
+      @if (account(); as currentAccount) {
+        <p>Вы вошли как {{ currentAccount.displayName }}: если у вас нет доступа к этому делу, откройте приватную ссылку из письма или войдите под другим аккаунтом.</p>
+      } @else {
+        <p>Если вы автор работы, владелец аккаунта которой указан в жалобе, вы можете открыть дело без токена — войдите в свой аккаунт.</p>
+        <a class="btn" [routerLink]="['/login']" [queryParams]="{ returnUrl: currentCasePath() }">Войти в аккаунт</a>
+      }
+    </section>
+  }
+
+  @if (view(); as current) {
+    <section class="status-grid" aria-label="Статусы дела">
+      <article class="status-card">
+        <h2>Статус рассмотрения дела (процесс)</h2>
+        <p>{{ caseStatusLabel(current.caseStatus) }}</p>
+      </article>
+      <article class="status-card">
+        <h2>Решение / результат</h2>
+        <p>{{ resolutionLabel(current.resolution) }}</p>
+      </article>
+      <article class="status-card">
+        <h2>Текущее ограничение доступа</h2>
+        <p>{{ targetActionLabel(current.targetAction) }}</p>
+      </article>
+    </section>
+
+    <section class="card case-card" aria-labelledby="case-summary-title">
+      <h2 id="case-summary-title">Сведения о рассмотрении</h2>
+      <p>Email заявителя подтверждён: {{ current.claimantEmailConfirmed ? 'да' : 'нет — жалоба может ожидать подтверждения' }}.</p>
+      @if (current.requiresEnhancedReview) {
+        <p>По делу назначена дополнительная проверка полноты сведений.</p>
+      }
+      <p class="muted">Процедурный профиль: {{ current.jurisdictionProfile === 'dmca' ? 'DMCA' : 'общий' }}.</p>
+    </section>
+
+    <section class="card case-card" aria-labelledby="claimed-work-title">
+      <h2 id="claimed-work-title">Предмет жалобы (оригинал)</h2>
+      <dl>
+        <dt><strong>Название</strong></dt><dd>{{ current.claimedWork.title }}</dd>
+        @if (current.claimedWork.author) {<dt><strong>Автор</strong></dt><dd>{{ current.claimedWork.author }}</dd>}
+        <dt><strong>Первый источник</strong></dt><dd class="case-body-text">{{ current.claimedWork.firstPublicationSource }}</dd>
+        <dt><strong>Основание прав</strong></dt><dd class="case-body-text">{{ current.claimedWork.rightsBasis }}</dd>
+        @if (current.claimedWork.registrationInfo) {<dt><strong>Регистрационные сведения</strong></dt><dd>{{ current.claimedWork.registrationInfo }}</dd>}
+        @if (current.claimedWork.licenseInfo) {<dt><strong>Лицензия</strong></dt><dd class="case-body-text">{{ current.claimedWork.licenseInfo }}</dd>}
+      </dl>
+    </section>
+
+    <section class="card case-card" aria-labelledby="case-targets-title">
+      <h2 id="case-targets-title">Материалы Memorial в деле</h2>
+      <ol class="case-list">
+        @for (target of current.targets; track target.id) {
+          <li>
+            <h3>{{ target.targetType === 'part' ? 'Глава/часть' : 'Произведение целиком' }}</h3>
+            <p><code class="break-anywhere">{{ target.normalizedUrl }}</code></p>
+            <p><a [routerLink]="['/works', target.workSlugAtFiling]">Карточка произведения</a></p>
+            @if (target.fragmentDescription) {<p class="case-body-text">{{ target.fragmentDescription }}</p>}
+            <p><strong>Ограничение цели:</strong> {{ targetActionLabel(target.action) }}</p>
+            <details>
+              <summary>Технические сведения снимка</summary>
+              <p class="break-anywhere">WorkVersionId: {{ target.workVersionId || 'не задан' }}</p>
+              <p>SHA-256: <code class="break-anywhere">{{ target.contentSnapshotHash }}</code></p>
+              <p>Снимок зафиксирован: {{ target.capturedAt | date: 'medium' }}</p>
+            </details>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card case-card" aria-labelledby="counter-notices-title">
+      <h2 id="counter-notices-title">Counter-notice / возражения автора</h2>
+      @if (!current.counterNotices.length) {
+        <p>Возражений от автора пока нет.</p>
+      }
+      <ol class="case-list">
+        @for (notice of current.counterNotices; track notice.id) {
+          <li>
+            <h3>{{ counterNoticeStatusLabel(notice.status) }}</h3>
+            <p>Подано: {{ notice.submittedAt | date: 'medium' }}</p>
+            @if (notice.forwardedAt) {
+              <p>Передано заявителю: {{ notice.forwardedAt | date: 'medium' }}</p>
+              @if (notice.earliestReinstatementDate && notice.latestReinstatementDate) {
+                <p>Окно возможного восстановления: {{ notice.earliestReinstatementDate | date: 'mediumDate' }} — {{ notice.latestReinstatementDate | date: 'mediumDate' }}.</p>
+              }
+            }
+            @if (notice.text !== null) {
+              <div class="case-body-text">{{ notice.text }}</div>
+            } @else {
+              <p>Текст возражения передан специалисту на проверку. Заявитель получит его после проверки и пересылки специалистом.</p>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card case-card" aria-labelledby="legal-holds-title">
+      <h2 id="legal-holds-title">Правовые удержания (LegalHold)</h2>
+      @if (!current.legalHolds.length) {<p>Записей о правовых удержаниях нет.</p>}
+      <ol class="case-list">
+        @for (hold of current.legalHolds; track hold.id) {
+          <li>
+            <h3>Удержание: {{ hold.liftedAt === null ? 'Действует' : 'Снято ' + (hold.liftedAt | date: 'mediumDate') }}</h3>
+            <p><strong>Основание:</strong> {{ hold.basis }}</p>
+            <p><strong>Территория:</strong> {{ hold.territory }}</p>
+            <p>Дата планового пересмотра: {{ hold.reviewBy | date: 'mediumDate' }} — удержание не прекращается автоматически в этот день.</p>
+            @if (hold.liftReason) {<p>Причина снятия: {{ hold.liftReason }}</p>}
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section class="card case-card" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Доказательства, доступные вам</h2>
+      <p>Вы видите доказательства своей стороны и те материалы, которые специалист решил передать другой стороне.</p>
+      @if (!current.evidence.length) {
+        <p>Доступных вам файлов доказательств пока нет. Файлы, переданные другой стороной, специалист пересылает после проверки.</p>
+      }
+      <ul class="evidence-list">
+        @for (evidence of current.evidence; track evidence.id) {
+          <li>
+            @if (evidence.externalUrl) {
+              @if (isSafeHttpUrl(evidence.externalUrl)) {
+                <a [href]="evidence.externalUrl" target="_blank" rel="ugc nofollow noopener noreferrer">{{ evidence.externalUrl }}</a>
+              } @else {
+                <code class="break-anywhere">{{ evidence.externalUrl }}</code>
+              }
+            } @else {
+              <h3>{{ evidence.fileName || 'Файл доказательства' }}</h3>
+              <p>{{ evidence.contentType }} · {{ fileSizeLabel(evidence.sizeBytes) }}</p>
+              <p>Проверка формата выполнена; антивирусный сервис подключается внешне при развёртывании.</p>
+              <button class="btn" type="button" (click)="download(evidence.id, evidence.fileName)">Скачать доказательство</button>
+            }
+            @if (evidence.sha256) {
+              <details><summary>Хэш/сведения</summary><code class="break-anywhere">{{ evidence.sha256 }}</code></details>
+            }
+          </li>
+        }
+      </ul>
+      <div class="field">
+        <label for="case-evidence-file">Добавить файл доказательства (JPEG, PNG, WebP, PDF или TXT, до 15 МБ)</label>
+        <input #fileInput id="case-evidence-file" type="file"
+          accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain"
+          (change)="onEvidenceFileChange(fileInput.files && fileInput.files.length ? fileInput.files[0] : null)" />
+      </div>
+      <button class="btn" type="button" [disabled]="!selectedFile() || uploadingEvidence()" (click)="uploadEvidence(fileInput)">
+        {{ uploadingEvidence() ? 'Загружаем…' : 'Загрузить доказательство' }}
+      </button>
+    </section>
+
+    <section class="card case-card" aria-labelledby="messages-title">
+      <h2 id="messages-title">Сообщения и переписка по делу</h2>
+      <ol class="case-list">
+        @for (message of current.messages; track message.id) {
+          <li>
+            <h3>{{ message.authorLabel }}</h3>
+            <p class="muted">{{ message.createdAt | date: 'medium' }}</p>
+            <p class="message-text">{{ message.body }}</p>
+          </li>
+        }
+      </ol>
+      <div class="field">
+        <label for="case-message-input">Ваше сообщение</label>
+        <p class="field-hint" id="case-message-hint">Не отправляйте свои контакты напрямую: контактные данные в сообщениях другой стороне скрываются.</p>
+        <textarea id="case-message-input" rows="4" aria-describedby="case-message-hint"
+          [value]="messageDraft()" (input)="updateMessageDraft($event)"></textarea>
+      </div>
+      <button class="btn" type="button" [disabled]="!messageDraft().trim() || sendingMessage()" (click)="sendMessage()">
+        {{ sendingMessage() ? 'Отправляем…' : 'Отправить сообщение' }}
+      </button>
+    </section>
+
+    @if (current.viewerRole === 'author') {
+      <section class="card case-card" aria-labelledby="objection-title">
+        <h2 id="objection-title">Возражение автора (свободное или counter-notice)</h2>
+        <div class="field">
+          <label for="objection-text">Текст возражения (свободное изложение или counter-notice — от 20 символов)</label>
+          <textarea id="objection-text" rows="6" [value]="objectionDraft()" (input)="updateObjectionDraft($event)"></textarea>
+        </div>
+        <div class="check-field">
+          <input id="include-dmca" type="checkbox" [checked]="includeDmcaCounterNotice()" (change)="updateDmcaFlag($event)" />
+          <label for="include-dmca">Оформить также формальное counter-notice по процедуре DMCA</label>
+        </div>
+        @if (includeDmcaCounterNotice()) {
+          <div class="check-field">
+            <input id="dmca-declarations" type="checkbox" [checked]="dmcaDeclarationsConfirmed()" (change)="updateDmcaDeclaration('dmca', $event)" />
+            <label for="dmca-declarations">Подтверждаю добросовестную веру в то, что спорное использование не разрешено правообладателем, его агентом или законом</label>
+          </div>
+          <div class="check-field">
+            <input id="penalty-perjury" type="checkbox" [checked]="penaltyOfPerjuryConfirmed()" (change)="updateDmcaDeclaration('penalty', $event)" />
+            <label for="penalty-perjury">Подтверждаю сведения под страхом ответственности за лжесвидетельство (по правилам применимой процедуры)</label>
+          </div>
+          <div class="check-field">
+            <input id="jurisdiction-consent" type="checkbox" [checked]="jurisdictionConsentConfirmed()" (change)="updateDmcaDeclaration('jurisdiction', $event)" />
+            <label for="jurisdiction-consent">Соглашаюсь с условиями рассмотрения спора и компетентным судом по правилам DMCA-профиля</label>
+          </div>
+          <div class="field">
+            <label for="counter-signature">Подпись</label>
+            <input id="counter-signature" type="text" autocomplete="name" [value]="counterSignature()" (input)="updateCounterSignature($event)" />
+          </div>
+          <div class="field">
+            <label for="counter-contact-email">Email для связи по counter-notice (приватный — передаётся заявителю только процедурно после проверки, не показывается в открытом JSON)</label>
+            <p class="field-hint" id="counter-email-hint">Если оставить пустым, будет использован email вашего аккаунта.</p>
+            <input id="counter-contact-email" type="email" autocomplete="email" aria-describedby="counter-email-hint"
+              [value]="counterContactEmail()" (input)="updateCounterContactEmail($event)" />
+          </div>
+        }
+        <button class="btn btn-primary" type="button" [disabled]="submittingObjection()" (click)="submitObjection()">Подать возражение</button>
+      </section>
+    }
+
+    @if (current.viewerRole === 'claimant' || current.viewerRole === 'author') {
+      <section class="card case-card" aria-labelledby="case-appeal-title">
+        <h2 id="case-appeal-title">Апелляция на решение</h2>
+        <div class="field">
+          <label for="case-appeal-text">Текст апелляции для человека-специалиста (не менее 10 символов)</label>
+          <textarea id="case-appeal-text" rows="4" [value]="appealDraft()" (input)="updateAppealDraft($event)"></textarea>
+        </div>
+        <p class="muted">Апелляцию рассматривает другой специалист; целевой ориентир ответа — до 5 рабочих дней.</p>
+        <button class="btn" type="button" [disabled]="submittingAppeal()" (click)="submitAppeal()">Отправить апелляцию человеку</button>
+      </section>
+    }
+
+    <section class="card case-card" aria-labelledby="case-events-title">
+      <h2 id="case-events-title">История событий дела</h2>
+      <p>Журнал событий ведётся с дополнением новых записей и не перезаписывается.</p>
+      <ol class="case-events">
+        @for (event of current.events; track event.id) {
+          <li><time [attr.datetime]="event.createdAt">{{ event.createdAt | date: 'medium' }}</time><p>{{ event.summary }}</p></li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (canAccessLegalStaff()) {
+    <section class="card stack case-card" aria-labelledby="legal-panel-open-title">
+      <h2 id="legal-panel-open-title">Панель специалиста по правам (LegalReviewer/Admin)</h2>
+      @if (!staffPanelOpen()) {
+        <button class="btn btn-primary" type="button" (click)="staffPanelOpen.set(true)">Открыть панель специалиста</button>
+      }
+    </section>
+    @if (staffPanelOpen()) {
+      <app-copyright-staff-panel [caseNumber]="caseNumber()" />
+    }
+  }
+</div>

@@ -1,0 +1,36 @@
+<section class="moderation-panel" aria-labelledby="appeals-panel-title">
+  <h2 id="appeals-panel-title">Апелляции авторов на моратории</h2>
+  <div class="panel-error alert-error" role="alert">{{ error() }}</div>
+  <div class="panel-notice alert-success" role="status">{{ notice() }}</div>
+  <div class="field">
+    <label for="moratorium-appeals-status">Статус апелляций</label>
+    <select id="moratorium-appeals-status" [value]="statusFilter()" (change)="updateStatus($event)">
+      <option value="pending" [selected]="statusFilter() === 'pending'">Ожидающие</option>
+      <option value="accepted" [selected]="statusFilter() === 'accepted'">Удовлетворённые</option>
+      <option value="rejected" [selected]="statusFilter() === 'rejected'">Отклонённые</option>
+      <option value="" [selected]="statusFilter() === ''">Все</option>
+    </select>
+  </div>
+  @if (loading()) {<p role="status">Загружаем апелляции…</p>}
+  @if (!loading() && !items().length) {<p class="muted">Апелляций с этим статусом нет.</p>}
+  <ul class="moderation-list">
+    @for (appeal of items(); track appeal.id) {
+      <li>
+        <div class="cluster"><strong>{{ statusLabel(appeal.status) }}</strong><time [attr.datetime]="appeal.createdAt">{{ appeal.createdAt | date: 'medium' }}</time></div>
+        <p class="meta">Автор: <code>{{ appeal.appellantUserId }}</code> · Мораторий: <code>{{ appeal.moratoriumId }}</code></p>
+        <p class="moderation-text">{{ appeal.text }}</p>
+        @if (appeal.reviewerNote) {<p><strong>Мотивировка проверки:</strong> {{ appeal.reviewerNote }}</p>}
+        @if (appeal.status === 'pending') {
+          <div class="field">
+            <label [attr.for]="'appeal-note-' + appeal.id">Решение и мотивировка (обязательно)</label>
+            <textarea #noteInput [id]="'appeal-note-' + appeal.id" rows="3"></textarea>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-primary" type="button" (click)="resolve(appeal, 'accepted', noteInput.value)">Удовлетворить апелляцию и снять мораторий</button>
+            <button class="btn" type="button" (click)="resolve(appeal, 'rejected', noteInput.value)">Отклонить апелляцию</button>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</section>

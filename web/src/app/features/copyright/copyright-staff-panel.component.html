@@ -1,0 +1,260 @@
+<section class="staff-panel" aria-labelledby="staff-panel-title">
+  <div>
+    <span class="eyebrow">Служебный контур</span>
+    <h2 id="staff-panel-title">Панель специалиста по правам (LegalReviewer/Admin)</h2>
+  </div>
+  <div class="staff-error alert-error" role="alert">{{ lastError() }}</div>
+  <div class="staff-notice alert-success" role="status">{{ lastNotice() }}</div>
+
+  @if (loading()) {<p role="status">Загружаем служебные сведения дела…</p>}
+  @if (staffCase(); as current) {
+    <div class="staff-meta">
+      <strong>Версия записи дела: {{ current.version }}</strong>
+      <span>Статус: {{ caseStatusLabel(current.caseStatus) }}</span>
+      @if (current.requiresEnhancedReview) {<span class="badge">Дополнительная проверка</span>}
+      @if (current.abuseFlag) {<span class="badge">Отмечено злоупотребление каналом</span>}
+    </div>
+
+    @if (activeForm()) {
+      <form class="action-form" method="post" action="" novalidate aria-labelledby="active-action-title" (submit)="submitActiveForm($event)">
+        <h3 id="active-action-title" #actionFormTitle tabindex="-1">{{ activeFormTitle() }}</h3>
+        @if (showNoteField()) {
+          <div class="field">
+            <label for="staff-action-note">{{ noteFieldLabel() }}</label>
+            <textarea id="staff-action-note" rows="4" [value]="noteDraft()" (input)="updateNoteDraft($event)"></textarea>
+          </div>
+        }
+        @if (showReasonField()) {
+          <div class="field">
+            <label for="staff-action-reason">{{ reasonFieldLabel() }}</label>
+            <textarea id="staff-action-reason" rows="4" [value]="reasonDraft()" (input)="updateReasonDraft($event)"></textarea>
+          </div>
+        }
+        @if (activeForm() === 'restriction' && commandAction() === 'temporaryMoratorium') {
+          <div class="field">
+            <label for="staff-moratorium-duration">Срок моратория</label>
+            <select id="staff-moratorium-duration" class="staff-duration-select" [value]="durationSelection()" (change)="updateDuration($event)">
+              <option value="12" [selected]="durationSelection() === '12'">12 часов</option>
+              <option value="24" [selected]="durationSelection() === '24'">24 часа</option>
+              <option value="48" [selected]="durationSelection() === '48'">48 часов (по умолчанию)</option>
+              <option value="72" [selected]="durationSelection() === '72'">3 дня (72 часа)</option>
+              <option value="168" [selected]="durationSelection() === '168'">7 дней (168 часов)</option>
+              <option value="indefinite" [selected]="durationSelection() === 'indefinite'">Пока не сниму</option>
+            </select>
+          </div>
+        }
+        @if (activeForm() === 'restriction' && commandAction() === 'legalHold') {
+          <div class="field">
+            <label for="staff-territory">Территория действия удержания (обязательно)</label>
+            <p class="field-hint" id="staff-territory-hint">Например: RU, US или коды юрисдикций через запятую.</p>
+            <input id="staff-territory" type="text" aria-describedby="staff-territory-hint" [value]="territoryDraft()" (input)="updateTerritory($event)" />
+          </div>
+          <div class="field">
+            <label for="staff-review-by">Дата следующего пересмотра (не является сроком автоматической отмены)</label>
+            <input id="staff-review-by" type="date" [value]="reviewByDraft()" (input)="updateReviewBy($event)" />
+          </div>
+        }
+        @if (activeForm() === 'courtAction') {
+          <div class="field">
+            <label for="staff-court-reference">Реквизиты судебного уведомления/дела (обязательно)</label>
+            <input id="staff-court-reference" type="text" [value]="referenceDraft()" (input)="updateReference($event)" />
+          </div>
+        }
+        @if (activeForm() === 'confirmInfringement') {
+          <div class="field">
+            <label for="staff-infringement-user">UserId владельца (GUID, необязательно — по умолчанию владелец цели)</label>
+            <input id="staff-infringement-user" type="text" [value]="userIdDraft()" (input)="updateUserId($event)" />
+          </div>
+        }
+        <div class="cluster">
+          <button class="btn" type="button" [disabled]="busy()" (click)="closeActiveForm()">Отмена</button>
+          <button class="btn btn-primary" type="submit" [disabled]="busy()">{{ busy() ? 'Выполняем…' : activeSubmitLabel() }}</button>
+        </div>
+      </form>
+    }
+
+    <section class="staff-section" aria-labelledby="staff-contacts-title">
+      <h3 id="staff-contacts-title">Приватные контакты и цели</h3>
+      <div class="cluster">
+        <button class="btn" type="button" (click)="toggleContacts()">{{ showContacts() ? 'Скрыть контакты' : 'Показать приватные контакты (будет записано в аудит)' }}</button>
+      </div>
+      @if (showContacts() && contacts(); as value) {
+        <dl class="contacts-list">
+          <dt><strong>Email заявителя</strong></dt><dd>{{ value.claimant.email }}</dd>
+          <dt><strong>Телефон</strong></dt><dd>{{ value.claimant.phone || 'не указан' }}</dd>
+          <dt><strong>Адрес</strong></dt><dd class="staff-text">{{ value.claimant.address || 'не указан' }}</dd>
+          <dt><strong>Email владельцев</strong></dt>
+          <dd><ul>@for (author of value.authorEmails; track author.userId) {<li>{{ author.displayName }}: {{ author.email || 'не указан' }}</li>}</ul></dd>
+        </dl>
+      }
+      <div class="field">
+        <label for="staff-restriction-target">Применить ограничение к</label>
+        <select id="staff-restriction-target" [value]="selectedTargetId()" (change)="updateSelectedTarget($event)">
+          <option value="" [selected]="!selectedTargetId()">Все цели дела</option>
+          @for (target of current.targets; track target.id) {
+            <option [value]="target.id" [selected]="selectedTargetId() === target.id">{{ target.targetType === 'part' ? 'Глава/часть' : 'Произведение' }}: {{ target.workSlugAtFiling }} ({{ targetActionLabel(target.action) }})</option>
+          }
+        </select>
+      </div>
+      <ul class="staff-list">
+        @for (target of current.targets; track target.id) {
+          <li>
+            <strong>{{ target.targetType === 'part' ? 'Глава/часть' : 'Произведение' }}: {{ target.workSlugAtFiling }}</strong>
+            <p>{{ targetActionLabel(target.action) }}</p>
+            <button class="btn" type="button" (click)="toggleSnapshot(target.id)">{{ snapshotTargetId() === target.id ? 'Скрыть снимок' : 'Показать сохранённый снимок контента' }}</button>
+            @if (snapshotTargetId() === target.id) {<pre class="snapshot-box">{{ snapshotText() }}</pre>}
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-workflow-title">
+      <h3 id="staff-workflow-title">Процесс и проверка полноты</h3>
+      <p>Запрос сведений не создаёт нарушение автору и не меняет решение по правам.</p>
+      <div class="cluster">
+        <button class="btn" type="button" (click)="openWorkflow('requestInformation')">Запросить недостающие сведения</button>
+        <button class="btn" type="button" [disabled]="busy()" (click)="beginReview()">Взять в рассмотрение</button>
+        <button class="btn" type="button" (click)="openWorkflow('reject')">Отклонить жалобу</button>
+        <button class="btn" type="button" (click)="openWorkflow('notifyAuthor')">Уведомить автора (полное уведомление по шаблону)</button>
+        <button class="btn" type="button" (click)="openWorkflow('close')">Закрыть дело</button>
+      </div>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-restrictions-title">
+      <h3 id="staff-restrictions-title">Ограничения доступа и LegalHold</h3>
+      <ul>
+        <li>Временное ограничение действует на время рассмотрения.</li>
+        <li>Обычный мораторий имеет срочный срок или вариант «Пока не сниму».</li>
+        <li>LegalHold не истекает с мораторием и снимается отдельным действием.</li>
+      </ul>
+      <div class="cluster">
+        <button class="btn" type="button" (click)="openRestriction('temporaryDisable')">Временно ограничить доступ</button>
+        <button class="btn" type="button" (click)="openRestriction('temporaryMoratorium')">Обычный мораторий</button>
+        <button class="btn" type="button" (click)="openRestriction('legalHold')">Правовое удержание LegalHold</button>
+        <button class="btn" type="button" (click)="openRestriction('clearLegalHold')">Снять LegalHold (с причиной)</button>
+        <button class="btn" type="button" (click)="openRestriction('restoreTarget')">Восстановить доступ</button>
+      </div>
+      <p class="muted">Если по делу ещё активен LegalHold, восстановление вернёт 409 — снимите его сначала отдельной кнопкой.</p>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-counter-title">
+      <h3 id="staff-counter-title">Возражения и counter-notice</h3>
+      @if (!current.counterNotices.length) {<p>Возражений нет.</p>}
+      <ul class="staff-list">
+        @for (notice of current.counterNotices; track notice.id) {
+          <li>
+            <strong>{{ counterNoticeStatusLabel(notice.status) }}</strong>
+            <p>Подано: {{ notice.submittedAt | date: 'medium' }}</p>
+            @if (notice.forwardedAt) {<p>Передано: {{ notice.forwardedAt | date: 'medium' }}</p>}
+            @if (notice.earliestReinstatementDate) {<p>Окно: {{ notice.earliestReinstatementDate | date: 'mediumDate' }} — {{ notice.latestReinstatementDate | date: 'mediumDate' }}</p>}
+            <details open><summary>Текст возражения</summary><p class="staff-text">{{ notice.text }}</p></details>
+            @if (notice.status !== 'completed') {
+              <div class="cluster">
+                <button class="btn" type="button" (click)="openCounterNotice(notice.id, 'requestInfo')">Запросить уточнение у автора</button>
+                @if (!notice.forwardedAt) {<button class="btn" type="button" (click)="openCounterNotice(notice.id, 'forward')">Передать заявителю и запустить окно ожидания</button>}
+                <button class="btn" type="button" (click)="openCounterNotice(notice.id, 'reportCourtAction')">Заявлен судебный иск / судебное уведомление</button>
+                <button class="btn" type="button" (click)="openCounterNotice(notice.id, 'reject')">Отклонить counter-notice</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-court-title">
+      <h3 id="staff-court-title">Судебные уведомления (CourtAction)</h3>
+      <p>Пока судебное уведомление активно, автоматическое восстановление после counter-notice не выполняется.</p>
+      <button class="btn" type="button" (click)="openForm('courtAction')">Зарегистрировать судебное уведомление</button>
+      <ul class="staff-list">
+        @for (action of current.courtActions; track action.id) {
+          <li>
+            <strong>{{ action.reference }}</strong>
+            <p>{{ action.resolvedAt === null ? 'Активно' : 'Снято ' + (action.resolvedAt | date: 'medium') }}</p>
+            @if (action.notes) {<p class="staff-text">{{ action.notes }}</p>}
+            @if (action.resolvedReason) {<p>Причина снятия: {{ action.resolvedReason }}</p>}
+            @if (action.resolvedAt === null) {<button class="btn" type="button" (click)="openForm('clearCourtAction')">Снять судебное уведомление (с причиной)</button>}
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-repeat-title">
+      <h3 id="staff-repeat-title">Подтверждение нарушения и повторная оценка</h3>
+      <p>Само по себе наличие жалобы, её неполнота или мораторий НЕ является нарушением. Запись нарушения создаётся только явным решением специалиста.</p>
+      <button class="btn" type="button" (click)="openForm('confirmInfringement')">Зафиксировать подтверждённое нарушение</button>
+      <div class="field">
+        <label for="staff-assessment-user">GUID пользователя для просмотра оценки</label>
+        <input id="staff-assessment-user" type="text" [value]="assessmentUserId()" (input)="updateAssessmentUserId($event)" />
+      </div>
+      <button class="btn" type="button" (click)="loadRepeatAssessment()">Показать оценку (только чтение)</button>
+      @if (repeatAssessment(); as assessment) {
+        <div class="repeat-result">
+          <p>Подтверждённых активных нарушений: {{ assessment.confirmedActiveViolations }}</p>
+          <p>Рекомендация: {{ suggestedStepLabel(assessment.suggestedStep) }}</p>
+          <p>Требуется решение человека: {{ assessment.requiresHumanDecision ? 'да' : 'нет' }} · Автоматический бан: {{ assessment.autoBanApplied ? 'да' : 'нет' }}.</p>
+          <strong>Автоматические баны и «три страйка» не применяются: решение принимает только человек после рассмотрения.</strong>
+        </div>
+      }
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-abuse-title">
+      <h3 id="staff-abuse-title">Признак злоупотребления жалобами</h3>
+      <p>Добавляет дополнительную проверку новых жалоб этого адреса, но НЕ отключает приём жалоб и судебный канал.</p>
+      <div class="cluster">
+        <button class="btn" type="button" (click)="openAbuse(true)">Отметить злоупотребление каналом жалоб</button>
+        @if (current.abuseFlag) {<button class="btn" type="button" (click)="openAbuse(false)">Снять отметку злоупотребления</button>}
+      </div>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-appeals-title">
+      <h3 id="staff-appeals-title">Апелляции сторон</h3>
+      <p>Апелляцию рассматривает специалист, не принимавший первоначальное решение (проверяется сервером по версии записи).</p>
+      <ul class="staff-list">
+        @for (appeal of current.appeals; track appeal.id) {
+          <li>
+            <strong>{{ appeal.appealSide === 'claimant' ? 'Апелляция заявителя' : 'Апелляция автора' }} · {{ appealStatusLabel(appeal.status) }}</strong>
+            <p>{{ appeal.createdAt | date: 'medium' }}</p>
+            <p class="staff-text">{{ appeal.text }}</p>
+            @if (appeal.resolutionNote) {<p>Мотивировка: {{ appeal.resolutionNote }}</p>}
+            @if (appeal.originalReviewerId && appeal.reviewedByUserId && appeal.originalReviewerId !== appeal.reviewedByUserId) {<p>Рассмотрена другим специалистом.</p>}
+            @if (appeal.status === 'pending') {
+              <div class="cluster">
+                <button class="btn" type="button" (click)="openResolveAppeal(appeal.id, 'accepted')">Рассмотреть: удовлетворить и восстановить</button>
+                <button class="btn" type="button" (click)="openResolveAppeal(appeal.id, 'rejected')">Рассмотреть: отклонить</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-evidence-title">
+      <h3 id="staff-evidence-title">Доказательства и документы</h3>
+      <ul class="staff-list">
+        @for (evidence of current.evidence; track evidence.id) {
+          <li>
+            <strong>{{ evidence.fileName || evidence.externalUrl || 'Доказательство' }}</strong>
+            <p>Сторона: {{ evidenceSideLabel(evidence.uploadedBySide) }} · Передано другой стороне: {{ evidence.sharedWithOtherParty ? 'да' : 'нет' }}</p>
+            @if (evidence.sha256) {<code class="staff-text">{{ evidence.sha256 }}</code>}
+            @if (!evidence.sharedWithOtherParty) {<button class="btn" type="button" [disabled]="busy()" (click)="shareEvidence(evidence.id)">Передать доступ другой стороне</button>}
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="staff-section" aria-labelledby="staff-messages-title">
+      <h3 id="staff-messages-title">Сообщение сторонам от специалиста</h3>
+      <div class="field">
+        <label for="staff-message-draft">Текст сообщения</label>
+        <textarea id="staff-message-draft" rows="4" [value]="staffMessageDraft()" (input)="updateStaffMessage($event)"></textarea>
+      </div>
+      <button class="btn" type="button" [disabled]="busy() || !staffMessageDraft().trim()" (click)="postStaffMessage()">Опубликовать сообщение в деле</button>
+      <h4>Последние сообщения переписки</h4>
+      <ul class="staff-list">
+        @for (message of current.messages; track message.id) {
+          <li><strong>{{ message.authorLabel }} · {{ message.createdAt | date: 'medium' }}</strong><p class="staff-text">{{ message.body }}</p></li>
+        }
+      </ul>
+    </section>
+  }
+</section>

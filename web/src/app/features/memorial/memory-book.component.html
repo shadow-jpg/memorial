@@ -1,0 +1,65 @@
+<section class="memory-book" aria-labelledby="memory-book-title">
+  <div>
+    <span class="eyebrow">Личные воспоминания · премодерация</span>
+    <h2 id="memory-book-title">Книга памяти</h2>
+    <p class="memory-book__intro">
+      Записи публикуются после проверки модератором. Участие не является конкурсом или соревнованием —
+      мы ценим спокойные личные воспоминания и уважение к памяти поэта.
+    </p>
+  </div>
+
+  <div class="memory-book__error alert-error" role="alert">{{ error() }}</div>
+  <div class="memory-book__notice alert-success" role="status">{{ notice() }}</div>
+
+  @if (loading()) {
+    <p role="status">Загружаем проверенные записи…</p>
+  } @else if (loadFailed()) {
+    <p>Не удалось загрузить записи книги памяти.</p>
+    <button class="btn" type="button" (click)="loadApproved()">Повторить</button>
+  } @else if (!items().length) {
+    <p class="muted">Пока нет опубликованных записей — новые слова появятся после модерации.</p>
+  } @else {
+    <ol class="memory-book__list">
+      @for (item of items(); track item.id) {
+        <li>
+          <article class="memory-book__entry">
+            <p class="memory-book-text">{{ item.text }}</p>
+            <footer>{{ item.authorDisplayName }} · <time [attr.datetime]="item.createdAt">{{ item.createdAt | date: 'mediumDate' }}</time></footer>
+          </article>
+        </li>
+      }
+    </ol>
+  }
+
+  @if (!sessionLoaded()) {
+    <p class="muted">Проверяем возможность отправки записи…</p>
+  } @else if (!account()) {
+    <div class="memory-book__form">
+      <h3>Оставить запись</h3>
+      <p>Оставить запись в книге памяти могут пользователи с подтверждённым email после входа — это защищает книгу памяти от автоматического спама.</p>
+      <a class="btn btn-primary" [routerLink]="['/login']" [queryParams]="{ returnUrl: '/memorial' }">Войти, чтобы оставить запись</a>
+    </div>
+  } @else if (!account()!.emailConfirmed) {
+    <div class="memory-book__form">
+      <h3>Подтвердите email перед отправкой</h3>
+      <p>Для отправки записи нужно подтвердить email. Проверьте почту или запросите письмо подтверждения повторно на странице входа.</p>
+      <a class="btn" [routerLink]="['/login']" [queryParams]="{ returnUrl: '/memorial' }">Управление входом</a>
+    </div>
+  } @else {
+    <form class="memory-book__form" method="post" action="/memorial" novalidate aria-labelledby="memory-book-form-title" (submit)="submit($event)">
+      <h3 id="memory-book-form-title">Новая запись на проверку</h3>
+      <div class="field">
+        <label for="memory-book-text-input">Ваша запись (от 10 до 2000 символов)</label>
+        <p class="field-hint" id="memory-book-hint">Запись будет опубликована только после проверки модератором.</p>
+        <textarea id="memory-book-text-input" rows="5" minlength="10" maxlength="2000" required
+          aria-describedby="memory-book-hint" [value]="draft()" (input)="updateDraft($event)"></textarea>
+      </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="memory-book-website">Веб-сайт (оставьте пустым)</label>
+        <input id="memory-book-website" name="website" type="text" tabindex="-1" autocomplete="off"
+          [value]="honeypotWebsite()" (input)="updateHoneypot($event)" />
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="submitting()">Отправить запись на проверку</button>
+    </form>
+  }
+</section>

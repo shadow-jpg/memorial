@@ -1,0 +1,77 @@
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__copy">
+    <span class="eyebrow">Открытая литературная платформа</span>
+    <h1 id="home-title">Слова находят<br />своего читателя</h1>
+    <p class="lead">
+      Стихи, поэмы, проза, сборники и книги — в спокойном пространстве для внимательного чтения.
+      Открытые произведения доступны всем без регистрации.
+    </p>
+    <div class="cluster">
+      <a class="btn btn-primary" routerLink="/catalog">Перейти в каталог</a>
+      <a class="btn" routerLink="/memorial">О мемориальном архиве</a>
+    </div>
+  </div>
+  <aside class="home-hero__note" aria-label="Принцип платформы">
+    <span class="home-hero__number" aria-hidden="true">01</span>
+    <p>Сначала текст.</p>
+    <span>Без обязательной регистрации, ленты и гонки за вниманием.</span>
+  </aside>
+</section>
+
+@if (failed()) {
+  <div class="public-notice" role="status">
+    Не удалось загрузить подборки произведений. Каталог и отдельный мемориальный архив остаются доступны по ссылкам выше.
+  </div>
+}
+
+@if (data(); as home) {
+  <section class="home-section" aria-labelledby="featured-title">
+    <header class="section-heading">
+      <div>
+        <span class="eyebrow">Выбор редакции</span>
+        <h2 id="featured-title">Избранные произведения</h2>
+      </div>
+      <a routerLink="/catalog">Весь каталог<span aria-hidden="true"> →</span></a>
+    </header>
+    @if (home.featuredWorks.length) {
+      <div class="work-grid">
+        @for (work of home.featuredWorks; track work.id) {
+          <app-work-card [work]="work" />
+        }
+      </div>
+    } @else {
+      <p class="muted">Редакционная подборка скоро появится.</p>
+    }
+  </section>
+
+  <section class="home-section" aria-labelledby="latest-title">
+    <header class="section-heading">
+      <div>
+        <span class="eyebrow">Недавно опубликовано</span>
+        <h2 id="latest-title">Новые в каталоге</h2>
+      </div>
+    </header>
+    @if (home.latestWorks.length) {
+      <div class="work-grid">
+        @for (work of home.latestWorks; track work.id) {
+          <app-work-card [work]="work" />
+        }
+      </div>
+    } @else {
+      <p class="muted">Новых публикаций пока нет.</p>
+    }
+  </section>
+
+  <app-recommendation-shelf source="forYou" title="Рекомендации" />
+
+  <aside class="memorial-teaser" aria-labelledby="memorial-teaser-title">
+    <span class="eyebrow">Отдельный архивный контур</span>
+    <h2 id="memorial-teaser-title">{{ home.memorialTeaser.title }}</h2>
+    <p>{{ home.memorialTeaser.description }}</p>
+    <a class="memorial-teaser__link" [routerLink]="home.memorialTeaser.href">
+      Перейти в мемориальный архив<span aria-hidden="true"> →</span>
+    </a>
+  </aside>
+} @else if (loading()) {
+  <p class="loading-copy">Загружаем редакционные подборки…</p>
+}

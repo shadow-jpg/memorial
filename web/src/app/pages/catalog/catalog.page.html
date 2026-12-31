@@ -1,0 +1,132 @@
+<header class="catalog-header">
+  <span class="eyebrow">Библиотека платформы</span>
+  <h1>Каталог произведений</h1>
+  <p class="lead">Найдите текст по названию, автору, типу или теме. Открытые произведения можно читать без регистрации.</p>
+</header>
+
+<search class="catalog-search">
+  <h2 id="catalog-filter-title">Поиск и фильтры</h2>
+  <form action="/catalog" method="get" role="search" aria-labelledby="catalog-filter-title" (submit)="applyFilters($event)">
+    <div class="filter-grid">
+      <div class="field filter-grid__search">
+        <label for="catalog-q">Поиск по названию, аннотации или автору</label>
+        <input id="catalog-q" name="q" type="search" [value]="q()" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="catalog-type">Тип произведения</label>
+        <select id="catalog-type" name="type" [value]="type()">
+          <option value="">Все типы</option>
+          <option value="poem">Стихотворение</option>
+          <option value="longPoem">Поэма</option>
+          <option value="prose">Проза</option>
+          <option value="collection">Сборник</option>
+          <option value="book">Книга</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="catalog-author">Автор</label>
+        <select id="catalog-author" name="author" [value]="author()">
+          <option value="">Все авторы</option>
+          @for (option of authors(); track option.slug) {
+            <option [value]="option.slug">{{ option.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="catalog-access">Доступ</label>
+        <select id="catalog-access" name="access" [value]="access()">
+          <option value="">Любой доступ</option>
+          <option value="free">Свободное чтение</option>
+          <option value="paid">Платный доступ</option>
+          <option value="metadataOnly">Только библиография</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="catalog-year">Год публикации</label>
+        <input id="catalog-year" name="year" type="number" min="1800" max="2100" inputmode="numeric" [value]="year()" />
+      </div>
+      <div class="field">
+        <label for="catalog-tag">Тег</label>
+        <input id="catalog-tag" name="tag" type="text" [value]="tag()" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="catalog-collection">Сборник или коллекция</label>
+        <input id="catalog-collection" name="collection" type="text" [value]="collection()" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="catalog-completed">Статус завершения</label>
+        <select id="catalog-completed" name="completed" [value]="completed()">
+          <option value="">Все произведения</option>
+          <option value="true">Завершённые</option>
+          <option value="false">Не завершённые</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Применить фильтры</button>
+      <button class="btn" type="button" (click)="resetFilters()">Сбросить</button>
+    </div>
+  </form>
+</search>
+
+<p>API: {{ apiBase || '(relative)' }} · {{ debug() }}</p>
+<button type="button" (click)="diagnosticFetch()">Diagnostic fetch</button>
+<section class="catalog-results" aria-labelledby="results-title">
+  <div class="catalog-results__heading">
+    <h2 id="results-title">Результаты</h2>
+    @if (!loading() && result(); as page) {
+      <p role="status" aria-live="polite" aria-atomic="true">Найдено: {{ page.total }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="catalog-state">Загружаем произведения…</p>
+  } @else if (failed()) {
+    <p class="catalog-state" role="alert">Не удалось загрузить каталог. Измените фильтры или повторите попытку позже.</p>
+  } @else if (result(); as page) {
+    @if (page.items.length) {
+      <div class="work-grid">
+        @for (work of page.items; track work.id) {
+          <app-work-card [work]="work" />
+        }
+      </div>
+    } @else {
+      <div class="catalog-state">
+        <h3>По этому запросу ничего не найдено</h3>
+        <p>Попробуйте убрать часть фильтров или изменить поисковую фразу.</p>
+        <button class="btn" type="button" (click)="resetFilters()">Показать весь каталог</button>
+      </div>
+    }
+
+    @if (page.total > page.pageSize) {
+      <nav class="pagination" aria-label="Пагинация">
+        <ol>
+          <li>
+            @if (page.page > 1) {
+              <a [routerLink]="['/catalog']" [queryParams]="pageParams(page.page - 1)" aria-label="Предыдущая страница">← Предыдущая</a>
+            } @else {
+              <span class="pagination__disabled" aria-hidden="true">← Предыдущая</span>
+            }
+          </li>
+          @for (pageNumber of pageNumbers(); track pageNumber) {
+            <li>
+              <a
+                [routerLink]="['/catalog']"
+                [queryParams]="pageParams(pageNumber)"
+                [attr.aria-current]="pageNumber === page.page ? 'page' : null"
+                [attr.aria-label]="'Страница ' + pageNumber"
+              >{{ pageNumber }}</a>
+            </li>
+          }
+          <li>
+            @if (page.page < totalPages()) {
+              <a [routerLink]="['/catalog']" [queryParams]="pageParams(page.page + 1)" aria-label="Следующая страница">Следующая →</a>
+            } @else {
+              <span class="pagination__disabled" aria-hidden="true">Следующая →</span>
+            }
+          </li>
+        </ol>
+      </nav>
+    }
+  }
+</section>

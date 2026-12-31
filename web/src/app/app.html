@@ -1,0 +1,81 @@
+<div class="app-shell">
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" routerLink="/" aria-label="Memorial — на главную">
+        <span class="brand-mark" aria-hidden="true">М</span>
+        <span class="brand-copy">
+          <strong>Memorial</strong>
+          <small>Слово остаётся</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Основная навигация">
+        <ul>
+          <li>
+            <a routerLink="/catalog" routerLinkActive="active" ariaCurrentWhenActive="page"
+              >Каталог</a
+            >
+          </li>
+          <li>
+            <a routerLink="/memorial" routerLinkActive="active" ariaCurrentWhenActive="page"
+              >Мемориал</a
+            >
+          </li>
+          <li>
+            <a routerLink="/library" routerLinkActive="active" ariaCurrentWhenActive="page"
+              >Библиотека</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          class="theme-toggle"
+          type="button"
+          [attr.aria-pressed]="theme.isDark()"
+          (click)="theme.toggle()"
+        >
+          Тёмная тема
+        </button>
+        @if (auth.account(); as account) {
+          <a
+            class="header-account-link"
+            routerLink="/account/security"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            {{ account.displayName || account.email || 'Профиль' }}
+          </a>
+          <button class="btn" type="button" (click)="logout()" [disabled]="logoutPending()">
+            {{ logoutPending() ? 'Выходим…' : 'Выйти' }}
+          </button>
+        } @else if (auth.sessionLoaded()) {
+          <a class="btn btn-primary" routerLink="/login" routerLinkActive="active">Войти</a>
+        }
+        @if (logoutError(); as message) {
+          <span class="header-logout-error" role="alert">{{ message }}</span>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page-shell" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Memorial · литературная платформа и отдельный мемориальный архив</span>
+      <nav aria-label="Правовая информация">
+        <ul>
+          <li><a routerLink="/copyright/new">Жалоба на права</a></li>
+          <li><a routerLink="/legal/terms">Условия использования</a></li>
+          <li><a routerLink="/legal/privacy">Политика конфиденциальности</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</div>

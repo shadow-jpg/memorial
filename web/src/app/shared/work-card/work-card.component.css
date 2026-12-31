@@ -1,0 +1,65 @@
+.work-card {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 100%;
+  flex-direction: column;
+  padding: 1.35rem;
+  border-block-start: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.work-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-end: 1.25rem;
+}
+
+.work-card__access {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.work-card__title {
+  margin-block-end: 0.55rem;
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.work-card__title a {
+  color: var(--text);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.work-card__byline {
+  margin-block-end: 0.85rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.work-card__annotation {
+  display: -webkit-box;
+  margin-block-end: 1.25rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.work-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  margin-block-start: auto;
+  font-weight: 650;
+}
+
+@media (forced-colors: active) {
+  .work-card {
+    border-color: CanvasText;
+  }
+}

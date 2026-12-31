@@ -1,0 +1,153 @@
+<div class="memorial-page has-floating-books">
+  @if (data(); as archive) {
+    <header class="memorial-hero">
+      <span class="eyebrow">Мемориальный архив · материалы по источникам</span>
+      <h1>{{ archive.poetName }}</h1>
+      <p class="memorial-hero__dates">
+        Родился {{ formatBirthDate(archive.bornOn) }}, {{ archive.birthPlace }}.
+      </p>
+      <p class="lead">{{ archive.lifeDatesNote }}</p>
+    </header>
+
+    <section class="memorial-section" aria-labelledby="biography-title">
+      <div class="memorial-section__label">01 · Биография</div>
+      <div class="prose">
+        <h2 id="biography-title">Жизнь и творчество</h2>
+        @for (paragraph of archive.biography; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="memorial-section" aria-labelledby="chronology-title">
+      <div class="memorial-section__label">02 · Хронология</div>
+      <div>
+        <h2 id="chronology-title">Даты и события</h2>
+        @if (archive.chronology.length) {
+          <ol class="chronology">
+            @for (event of archive.chronology; track event.id) {
+              <li>
+                <div class="chronology__year">{{ event.dateLabel }}</div>
+                <div class="chronology__body">
+                  <h3>{{ event.title }}</h3>
+                  <p>{{ event.description }}</p>
+                  <p class="verification">{{ event.verificationStatus === 'verifiedBySource' ? 'Подтверждено источником' : 'Требует уточнения' }}</p>
+                  @if (event.sourceUrl) {
+                    <a [href]="event.sourceUrl" target="_blank" rel="noopener noreferrer">
+                      {{ event.sourceTitle || 'Источник сведений' }}
+                    </a>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="muted">Хронология публикуется по мере подтверждения сведений.</p>
+        }
+      </div>
+    </section>
+
+    <section class="memorial-section" aria-labelledby="bibliography-title">
+      <div class="memorial-section__label">03 · Библиография</div>
+      <div>
+        <h2 id="bibliography-title">Книги и публикации</h2>
+        <div class="bibliography">
+          @for (work of archive.bibliography; track work.id) {
+            <article class="bibliography-card">
+              <div>
+                <span class="bibliography-card__year">{{ work.publicationYear ?? 'год уточняется' }}</span>
+                <h3><a [routerLink]="['/works', work.slug]">{{ work.title }}</a></h3>
+                <p>{{ work.annotation }}</p>
+              </div>
+              <div>
+                @if (work.accessModel === 'metadataOnly') {
+                  <p class="bibliography-card__note">Библиографическая запись — текст после подтверждения прав.</p>
+                }
+                <a class="bibliography-card__link" [routerLink]="['/works', work.slug]">
+                  {{ work.hasPublicText ? 'Читать' : 'Открыть карточку' }}<span aria-hidden="true"> →</span>
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="memorial-section" aria-labelledby="media-title">
+      <div class="memorial-section__label">04 · Материалы архива</div>
+      <div>
+        <h2 id="media-title">Рукописи, фотографии и аудио</h2>
+        @if (archive.media.length === 0) {
+          <p class="archive-empty">Проверенные сканы рукописей, фотографии и аудиозаписи с транскриптами будут опубликованы после подтверждения источника и прав.</p>
+        } @else {
+          <div class="archive-media">
+            @for (media of archive.media; track media.id) {
+              <figure>
+                @if (media.kind === 'audio') {
+                  <h3>{{ media.title }}</h3>
+                  @if (mediaUrl(media); as url) {
+                    <audio [src]="url" controls preload="metadata">Ваш браузер не поддерживает аудио. Используйте транскрипт ниже.</audio>
+                  }
+                } @else if (mediaUrl(media); as url) {
+                  <a [href]="url" target="_blank" rel="noopener">
+                    <img [src]="url" [alt]="media.alt" width="1200" height="800" loading="lazy" />
+                  </a>
+                }
+                <figcaption>
+                  <strong>{{ media.caption }}</strong>
+                  <span>{{ media.rights }}</span>
+                  @if (media.kind !== 'audio' && mediaUrl(media); as url) {
+                    <a [href]="url" target="_blank" rel="noopener">Открыть полный размер</a>
+                  }
+                  @if (media.sourceUrl) {
+                    <a [href]="media.sourceUrl" target="_blank" rel="noopener noreferrer">Источник материала</a>
+                  }
+                </figcaption>
+                @if (media.transcript) {
+                  <details class="transcript" open>
+                    <summary>Транскрипт</summary>
+                    <p>{{ media.transcript }}</p>
+                    <small>{{ media.transcriptVerified ? 'Транскрипт проверен редактором' : 'Транскрипт требует проверки человеком' }}</small>
+                  </details>
+                }
+              </figure>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="memorial-section" aria-labelledby="sources-title">
+      <div class="memorial-section__label">05 · Документирование</div>
+      <div>
+        <h2 id="sources-title">Источники</h2>
+        <ul class="source-list">
+          @for (source of archive.sources; track source.url) {
+            <li>
+              <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+              <p>{{ source.note }}</p>
+            </li>
+          }
+        </ul>
+        <p class="rights-note">{{ archive.rightsNote }}</p>
+      </div>
+    </section>
+  } @else {
+    <header class="memorial-hero">
+      <span class="eyebrow">Мемориальный архив</span>
+      <h1>Валерий Егорович Свистунов</h1>
+      @if (loading()) {
+        <p class="lead">Загружаем проверенные материалы архива…</p>
+      } @else if (failed()) {
+        <p class="lead" role="alert">Не удалось загрузить материалы архива. Повторите попытку позже.</p>
+      }
+    </header>
+  }
+
+  <app-memory-book />
+
+  <a class="floating-books-link memorial-books-fab" routerLink="/catalog" aria-label="Все книги" title="Все книги">
+    <img src="/assets/book-catalog-icon.png" alt="" width="24" height="24" />
+    <span>Все книги</span>
+  </a>
+</div>

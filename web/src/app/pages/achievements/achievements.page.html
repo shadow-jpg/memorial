@@ -1,0 +1,172 @@
+<header class="page-header">
+  <span class="eyebrow">Личная коллекция</span>
+  <h1>Достижения</h1>
+  <p class="lead">Тихие ориентиры для вашего чтения — без сравнения с другими людьми.</p>
+</header>
+
+<section class="ach-principles" aria-labelledby="ach-principles-title">
+  <h2 id="ach-principles-title">Личная коллекция достижений — без рейтингов, стриков и гонки за часами</h2>
+  <div class="ach-principles__grid">
+    <p>Отмечаются спокойное активное чтение, содержательное завершение книг, поддержка разных авторов и знакомство с мемориальным архивом.</p>
+    <p>Награды не начисляются за сумму трат, скорость чтения, фоновую открытую вкладку или события вокруг смерти поэта.</p>
+    <p>Здесь нет наказаний за пропущенные дни и соревнований с другими читателями. Долгосрочные вехи не требуют читать каждый день.</p>
+    <p>Ваши награды по умолчанию закрыты для других людей. Публичный показ включается только по вашему желанию.</p>
+  </div>
+</section>
+
+@if (!auth.sessionLoaded()) {
+  <p class="muted achievements-session-status" role="status">Проверяем сессию…</p>
+} @else if (!auth.account()) {
+  <section class="card achievements-guest" aria-labelledby="ach-guest-title">
+    <h2 id="ach-guest-title">Личные достижения открываются после входа</h2>
+    <p>Принципы коллекции доступны всем, а ваши часы, прогресс и настройки видны только вам.</p>
+    <div class="cluster">
+      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: '/achievements' }">Войти</a>
+      <a class="btn" routerLink="/register">Зарегистрироваться</a>
+    </div>
+  </section>
+} @else {
+  @if (isLoading() && !data()) {
+    <p role="status">Загружаем личную коллекцию…</p>
+  }
+  @if (loadError()) {
+    <div class="alert-error achievements-error" role="alert">
+      <p>{{ loadError() }}</p>
+      @if (sessionExpired()) {
+        <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: '/achievements' }">Войти</a>
+      } @else {
+        <button class="btn" type="button" (click)="loadMyGamification()">Повторить загрузку</button>
+      }
+    </div>
+  }
+
+  @if (data(); as me) {
+    <section class="card ach-settings" aria-labelledby="ach-settings-title">
+      <h2 id="ach-settings-title">Настройки достижений и приватности</h2>
+      @if (settingError()) {
+        <p class="alert-error" role="alert">{{ settingError() }}</p>
+      }
+      <div class="ach-setting">
+        <div class="check-field">
+          <input
+            id="ach-enabled-toggle"
+            type="checkbox"
+            [checked]="me.settings.achievementsEnabled"
+            [disabled]="savingSetting()"
+            (change)="toggleSetting('achievementsEnabled', $event)"
+          />
+          <label for="ach-enabled-toggle">Показывать мне мои достижения и прогресс</label>
+        </div>
+        <p>Отключение скрывает награды в вашем кабинете и ставит начисление новых на паузу — ранее полученные не теряются и вернутся при включении.</p>
+      </div>
+      <div class="ach-setting">
+        <div class="check-field">
+          <input
+            id="ach-public-toggle"
+            class="public-achievements-toggle"
+            type="checkbox"
+            [checked]="me.settings.showPublic"
+            [disabled]="savingSetting()"
+            (change)="toggleSetting('showPublic', $event)"
+          />
+          <label for="ach-public-toggle">Разрешить публичный показ моих полученных достижений</label>
+        </div>
+        <p>По умолчанию выключено. Другие люди увидят только названия уже полученных наград, без ваших часов, количества покупок и любых денежных сумм.</p>
+      </div>
+    </section>
+
+    @if (!me.settings.achievementsEnabled) {
+      <section class="card achievements-disabled" role="status">
+        <h2>Достижения отключены</h2>
+        <p>Достижения отключены в ваших настройках. Ранее полученные награды сохранены и появятся снова после включения.</p>
+      </section>
+    } @else {
+      <section class="ach-summary" aria-labelledby="ach-summary-title">
+        <div class="ach-section-heading">
+          <div>
+            <span class="eyebrow">Только для вас</span>
+            <h2 id="ach-summary-title">Личная сводка</h2>
+          </div>
+          <p>Получено достижений: {{ earnedCount() }} из {{ me.achievements.length }}</p>
+        </div>
+        <dl class="ach-totals">
+          <div>
+            <dt>Активное время чтения</dt>
+            <dd>{{ formatNumber(me.totals.activeHours) }} ч</dd>
+          </div>
+          <div>
+            <dt>Завершено произведений</dt>
+            <dd>{{ me.totals.completedWorks }}</dd>
+            <small>Завершено по правилу содержательного чтения, а не по кнопке полки.</small>
+          </div>
+          <div>
+            <dt>Авторов, чьи тексты вы читали</dt>
+            <dd>{{ me.totals.readAuthors }}</dd>
+          </div>
+        </dl>
+        <details class="ach-support-details">
+          <summary>Поддержка авторов (без сумм)</summary>
+          <dl>
+            <div><dt>Разных книг</dt><dd>{{ me.totals.distinctPurchasedWorks }}</dd></div>
+            <div><dt>Разных авторов</dt><dd>{{ me.totals.distinctSupportedAuthors }}</dd></div>
+          </dl>
+          <p class="muted">Суммы покупок не считаются и никогда не публикуются.</p>
+        </details>
+      </section>
+
+      <div class="ach-categories">
+        @for (cat of categories; track cat.key) {
+          @if (achievementsFor(cat.key).length > 0) {
+            <section class="ach-category" [attr.aria-labelledby]="'ach-category-' + cat.key">
+              <h2 [id]="'ach-category-' + cat.key">{{ cat.title }}</h2>
+              <div class="ach-grid">
+                @for (a of achievementsFor(cat.key); track a.code) {
+                  <article class="ach-card" [class.ach-card--earned]="a.earned">
+                    <h3>{{ a.name }}</h3>
+                    <p class="ach-desc">{{ a.description }}</p>
+                    @if (a.earned) {
+                      <p class="ach-earned-badge">Получено</p>
+                      @if (a.earnedAt) {
+                        <p class="meta">Дата: {{ a.earnedAt | date: 'mediumDate' }}</p>
+                      }
+                    } @else {
+                      <progress
+                        class="ach-progress"
+                        [value]="clampedProgress(a)"
+                        [max]="a.milestone"
+                        [attr.aria-label]="a.name + ' — прогресс'"
+                      ></progress>
+                      <p class="ach-progress-text">{{ formatProgress(a) }}</p>
+                    }
+                  </article>
+                }
+              </div>
+              @if (cat.key === 'memorial') {
+                <a class="link-arrow" routerLink="/memorial">Открыть мемориальный архив</a>
+              }
+            </section>
+          }
+        }
+      </div>
+
+      <section class="reading-map" aria-labelledby="reading-map-title">
+        <h2 id="reading-map-title">Карта чтения</h2>
+        <p>Личное распределение завершённых произведений по типам — без сравнения с другими читателями.</p>
+        @if (me.readingMap.length > 0) {
+          <table class="reading-map-table">
+            <caption class="sr-only">Завершённые произведения по типам</caption>
+            <thead><tr><th scope="col">Тип произведений</th><th scope="col">Завершено</th></tr></thead>
+            <tbody>
+              @for (row of me.readingMap; track row.label) {
+                <tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="muted">Карта чтения появится, когда вы завершите первые произведения.</p>
+        }
+        <a class="link-arrow" routerLink="/catalog">Перейти в каталог</a>
+      </section>
+    }
+  }
+}

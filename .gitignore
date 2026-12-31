@@ -1,0 +1,46 @@
+# .NET
+bin/
+obj/
+artifacts/
+.vs/
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# Editors
+.idea/
+*.user
+*.suo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.secrets.json
+
+# Logs and temporary output
+*.log
+logs/
+tmp/
+coverage/
+TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local toolchains and ephemeral test clusters
+.tools/
+*.sln.DotSettings.user
+
+# Database backup artifacts
+*.dump
+*.bak
+
+# Local Kimi Code permission configuration
+.kimi-code/
+
+# Local backup output folders
+backups/

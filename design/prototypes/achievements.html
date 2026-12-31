@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Личная карта чтения | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Memorial</strong><small>Личная карта чтения</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul><li><a href="memorial.html">Мемориал</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html">Читалка</a></li><li><a href="achievements.html" aria-current="page">Достижения</a></li><li><a href="moderation.html">Модерация</a></li></ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell">
+    <section class="section" aria-labelledby="achievements-title">
+      <span class="eyebrow">Личная коллекция · без публичного рейтинга</span>
+      <h1 id="achievements-title">Ваш путь<br>среди книг</h1>
+      <p class="lead">Достижения отмечают прочитанное, а не скорость или сумму покупок. Их можно скрыть или полностью отключить.</p>
+    </section>
+
+    <section class="section" aria-labelledby="stats-title">
+      <h2 id="stats-title" class="visually-hidden">Текущая статистика</h2>
+      <div class="stats-grid">
+        <article class="stat"><span class="stat-value">47<span class="small"> ч</span></span><span class="stat-label">активного чтения · 2 ч 40 мин до «Летописи страниц»</span></article>
+        <article class="stat"><span class="stat-value">9</span><span class="stat-label">завершённых книг · ещё 1 до «Дома открытых историй»</span></article>
+        <article class="stat"><span class="stat-value">4</span><span class="stat-label">автора с завершёнными произведениями</span></article>
+        <article class="stat"><span class="stat-value">3</span><span class="stat-label">жанра · «Новая тропа» уже открыта</span></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="recent-title">
+      <div class="section-heading"><div><span class="eyebrow">Получено</span><h2 id="recent-title">Недавние вехи</h2></div><p>Названия связаны с книгами, временем и маршрутом чтения, а не скопированы с конкурентов.</p></div>
+      <div class="achievement-grid">
+        <article class="card achievement"><span class="achievement-mark" aria-hidden="true">01</span><span class="badge success">1 час</span><h3>Первый тихий час</h3><p>Первый час активного чтения без учёта фоновой вкладки.</p></article>
+        <article class="card achievement"><span class="achievement-mark" aria-hidden="true">25</span><span class="badge success">25 часов</span><h3>Сутки с книгой</h3><p>Двадцать пять часов внимательного чтения.</p></article>
+        <article class="card achievement"><span class="achievement-mark" aria-hidden="true">05</span><span class="badge success">5 книг</span><h3>Собственная полка</h3><p>Пять завершённых книг с учётом содержательной доли глав.</p></article>
+        <article class="card achievement"><span class="achievement-mark" aria-hidden="true">↗</span><span class="badge success">3 жанра</span><h3>Новая тропа</h3><p>Завершены произведения в трёх разных жанрах.</p></article>
+        <article class="card achievement"><span class="achievement-mark" aria-hidden="true">05</span><span class="badge success">Хронология</span><h3>Пять страниц жизни</h3><p>Открыты пять событий жизни поэта. Читать связанные стихи необязательно.</p></article>
+        <article class="card achievement locked"><span class="achievement-mark" aria-hidden="true">50</span><span class="badge">Следующая веха</span><h3>Летопись страниц</h3><p>Пятьдесят часов активного чтения. Осталось 2 часа 40 минут.</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="hours-title">
+      <div class="section-heading"><div><span class="eyebrow">1 → 5000</span><h2 id="hours-title">Часы, которые не спешат</h2></div><p>Шкала идёт 1, 2, 5, 10, затем 25, 50, 100, 250, 500, 1000, 2500 и 5000. Это долгосрочные вехи, не ежедневные задания.</p></div>
+      <ol class="milestone-list">
+        <li><strong>1 ч</strong><span>Первый тихий час</span></li><li><strong>2 ч</strong><span>Продолжение вечера</span></li><li><strong>5 ч</strong><span>Пять огней</span></li><li><strong>10 ч</strong><span>Свет над страницей</span></li>
+        <li><strong>25 ч</strong><span>Сутки с книгой</span></li><li><strong>50 ч</strong><span>Летопись страниц</span></li><li><strong>100 ч</strong><span>Хранитель тихих часов</span></li><li><strong>250 ч</strong><span>Картограф миров</span></li>
+        <li><strong>500 ч</strong><span>Дом за пределами часов</span></li><li><strong>1000 ч</strong><span>Тысяча часов среди миров</span></li><li><strong>2500 ч</strong><span>Собиратель лет</span></li><li><strong>5000 ч</strong><span>Вневременная библиотека</span></li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="books-title">
+      <div class="section-heading"><div><span class="eyebrow">1 → 1000</span><h2 id="books-title">Библиотека прожитых историй</h2></div><p>Каждая веха получается один раз. Открытие последней главы без чтения не засчитывается.</p></div>
+      <ol class="milestone-list">
+        <li><strong>1</strong><span>Первый переплёт</span></li><li><strong>2</strong><span>Две открытые двери</span></li><li><strong>5</strong><span>Собственная полка</span></li><li><strong>10</strong><span>Дом открытых историй</span></li><li><strong>25</strong><span>Круг прочитанного</span></li>
+        <li><strong>50</strong><span>Созвездие книг</span></li><li><strong>100</strong><span>Сто прожитых миров</span></li><li><strong>250</strong><span>Большая библиотека</span></li><li><strong>500</strong><span>Пятьсот открытых миров</span></li><li><strong>1000</strong><span>Тысяча прожитых книг</span></li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="support-title">
+      <div class="section-heading"><div><span class="eyebrow">Поддержка</span><h2 id="support-title">Не сумма, а круг авторов</h2></div></div>
+      <div class="card-grid"><article class="card flat"><h3>Жест поддержки</h3><p>Первая купленная книга.</p></article><article class="card flat"><h3>Друг независимых голосов</h3><p>Покупки у трёх разных авторов.</p></article><article class="card flat"><h3>Меценат слова</h3><p>Поддержка десяти разных авторов. Сумма не публикуется.</p></article></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><span>Достижения видны только вам по умолчанию</span><nav aria-label="Достижения"><ul><li><a href="reader.html">Продолжить чтение</a></li><li><a href="catalog.html">Найти новую книгу</a></li></ul></nav></div></footer>
+</body>
+</html>

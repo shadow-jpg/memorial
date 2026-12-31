@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.copyright-form {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 58rem;
+}
+.copyright-form fieldset {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  background: var(--surface);
+}
+.copyright-form legend {
+  padding-inline: 0.45rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.copyright-form .field {
+  max-inline-size: none;
+}
+.form-row {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+.form-row__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.form-row__heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.sharing-box {
+  padding: 1.25rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--info-soft);
+}
+.sharing-box h2 {
+  font-size: 1.35rem;
+}
+.declaration-text {
+  padding: 1rem;
+  border-inline-start: 3px solid var(--border-strong);
+  background: var(--surface-muted);
+  white-space: pre-line;
+}
+.check-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+}
+.check-field input {
+  inline-size: 1.35rem;
+  min-block-size: 1.35rem;
+  margin-block-start: 0.2rem;
+}
+.check-field label {
+  font-weight: 500;
+}
+.server-status:empty {
+  display: none;
+}
+.error-summary:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.accepted-case {
+  max-inline-size: 52rem;
+}
+.case-number {
+  display: block;
+  padding: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 700px) {
+  .two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .sharing-box,
+  .declaration-text,
+  .case-number {
+    border-color: CanvasText;
+  }
+}

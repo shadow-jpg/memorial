@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Прототипы интерфейса | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Memorial — обзор прототипов">
+        <span class="brand-mark" aria-hidden="true">М</span>
+        <span class="brand-copy"><strong>Memorial</strong><small>Слово остаётся</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="memorial.html">Мемориал</a></li>
+          <li><a href="catalog.html">Каталог</a></li>
+          <li><a href="reader.html">Читалка</a></li>
+          <li><a href="achievements.html">Достижения</a></li>
+          <li><a href="moderation.html">Модерация</a></li>
+        </ul>
+      </nav>
+      <div class="theme-controls" aria-label="Цветовая тема">
+        <button class="theme-button" type="button" data-theme-choice="light" aria-pressed="false">Свет</button>
+        <button class="theme-button" type="button" data-theme-choice="dark" aria-pressed="false">IDE</button>
+        <button class="theme-button" type="button" data-theme-choice="light dark" aria-pressed="false">Авто</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="page-shell">
+    <section class="hero" aria-labelledby="prototype-title">
+      <div>
+        <span class="eyebrow">Интерактивный дизайн-концепт</span>
+        <h1 id="prototype-title">Слово остаётся.<br>Чтение продолжается.</h1>
+        <p class="lead">Мемориал поэта и живая литературная библиотека. Шесть связанных страниц, две темы и одна спокойная визуальная система.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="home.html">Открыть главную платформы</a>
+          <a class="button" href="memorial.html">Открыть мемориал</a>
+          <a class="button" href="catalog.html">Перейти к книгам</a>
+        </div>
+      </div>
+      <figure class="hero-note">
+        <blockquote>«Не всё ушедшее — тишина.<br>Иногда это голос,<br>который мы научились слышать».</blockquote>
+        <figcaption>Демонстрационная строка для макета</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="themes-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">Две атмосферы</span><h2 id="themes-title">Пастельная зелень вместо кричащих цветов</h2></div>
+        <p>Переключайте «Свет» и «IDE» в шапке. Выбор сохраняется между страницами; «Авто» следует системной теме и подписывает фактически выбранный вариант — при светлой системе он совпадает со «Светом».</p>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <span class="badge success">Светлая · шалфейная бумага</span>
+          <h3>Спокойное дневное чтение</h3>
+          <p>Тёплый зеленоватый фон, почти белые карточки, глубокий зелёный вместо чисто чёрного. Подходит биографии, поэзии и длинным главам.</p>
+          <button class="button" type="button" data-theme-choice="light">Посмотреть светлую</button>
+        </article>
+        <article class="card">
+          <span class="badge info">IDE Dark · основная тёмная</span>
+          <h3>Строгий редакторский интерфейс</h3>
+          <p>Графитово-синие поверхности, пастельно-голубой акцент, моноширинные controls и меньшие радиусы. Литературный текст остаётся книжным, без неона и псевдотерминальных украшений.</p>
+          <button class="button" type="button" data-theme-choice="dark">Открыть IDE Dark</button>
+        </article>
+        <article class="card">
+          <span class="badge">Резервная · прежний дизайн</span>
+          <h3>Зелёная пастельная тёмная</h3>
+          <p>Прежняя зеленовато-графитовая тема сохранена без удаления. Её можно выбрать здесь; настройка распространяется на остальные страницы.</p>
+          <button class="button" type="button" data-theme-choice="pastel-dark">Включить резервную</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pages-title">
+      <div class="section-heading"><div><span class="eyebrow">Страницы</span><h2 id="pages-title">Что можно посмотреть</h2></div></div>
+      <div class="prototype-grid">
+        <article class="card prototype-card">
+          <span class="number">01 / МЕМОРИАЛ</span><h3>Жизнь и наследие</h3>
+          <p>Биография, хронология, редакции, источники и угловая кнопка перехода в общий каталог.</p>
+          <a class="link-arrow" href="memorial.html">Открыть страницу</a>
+        </article>
+        <article class="card prototype-card">
+          <span class="number">02 / КАТАЛОГ</span><h3>Все формы литературы</h3>
+          <p>Стихи, поэмы, сборники, проза и обычные книги в одном каталоге с фильтрами.</p>
+          <a class="link-arrow" href="catalog.html">Открыть каталог</a>
+        </article>
+        <article class="card prototype-card">
+          <span class="number">03 / ЧИТАЛКА</span><h3>Место под первой строкой</h3>
+          <p>Настройки текста, сохранение позиции, изображения в главе, скрытая метка и ограничение копирования.</p>
+          <a class="link-arrow" href="reader.html">Открыть читалку</a>
+        </article>
+        <article class="card prototype-card">
+          <span class="number">04 / ДОСТИЖЕНИЯ</span><h3>Личная карта чтения</h3>
+          <p>Вехи от первого часа до 5000 часов и от первой книги до 1000 завершённых книг.</p>
+          <a class="link-arrow" href="achievements.html">Открыть достижения</a>
+        </article>
+        <article class="card prototype-card">
+          <span class="number">05 / МОДЕРАЦИЯ</span><h3>Мораторий вместо удаления</h3>
+          <p>Срок от 12 часов до 7 дней, бессрочный вариант и двойное подтверждение удаления для автора/администратора.</p>
+          <a class="link-arrow" href="moderation.html">Открыть модерацию</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-inner"><span>Memorial · дизайн-прототип, данные демонстрационные</span><nav aria-label="Дополнительная навигация"><ul><li><a href="reader.html">Чтение</a></li><li><a href="moderation.html">Права и модерация</a></li></ul></nav></div></footer>
+</body>
+</html>

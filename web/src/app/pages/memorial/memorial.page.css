@@ -1,0 +1,199 @@
+.memorial-hero {
+  max-inline-size: 62rem;
+  padding-block: clamp(1.5rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.memorial-hero h1 {
+  max-inline-size: 15ch;
+  font-size: clamp(2.65rem, 2rem + 3vw, 5rem);
+}
+
+.memorial-hero__dates {
+  margin-block: 1.5rem 0.75rem;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+}
+
+.memorial-hero .lead {
+  max-inline-size: 62ch;
+  font-size: 1rem;
+}
+
+.memorial-section {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.24fr) minmax(0, 1fr);
+  gap: 2rem;
+  padding-block: 2.5rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.memorial-section__label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chronology {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chronology li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.chronology__year {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chronology__body h3 {
+  margin-block-end: 0.4rem;
+}
+
+.chronology__body p {
+  max-inline-size: 65ch;
+}
+
+.verification {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.bibliography-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.3fr);
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.bibliography-card__year {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bibliography-card h3 {
+  margin-block: 0.35rem 0.6rem;
+  font-size: 1.4rem;
+}
+
+.bibliography-card p {
+  max-inline-size: 62ch;
+  margin-block-end: 0;
+  color: var(--muted);
+  font-family: var(--font-serif);
+}
+
+.bibliography-card__note {
+  font-family: var(--font-sans) !important;
+  font-size: 0.82rem;
+}
+
+.bibliography-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  font-weight: 650;
+}
+
+.archive-empty,
+.rights-note {
+  max-inline-size: 65ch;
+  padding: 1.25rem;
+  border-inline-start: 3px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-family: var(--font-serif);
+}
+
+.archive-media figure {
+  margin: 0 0 2rem;
+  padding-block-end: 2rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.archive-media img {
+  inline-size: 100%;
+  max-block-size: 40rem;
+  object-fit: contain;
+  background: var(--surface-muted);
+}
+
+.archive-media figcaption {
+  display: grid;
+  gap: 0.45rem;
+  padding-block: 0.75rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.archive-media audio {
+  inline-size: 100%;
+  min-block-size: var(--target-size);
+}
+
+.transcript {
+  padding: 1rem;
+  background: var(--surface-muted);
+}
+
+.transcript summary {
+  min-block-size: var(--target-size);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.transcript p {
+  white-space: pre-wrap;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.source-list {
+  padding-inline-start: 1.25rem;
+}
+
+.source-list li {
+  margin-block-end: 1rem;
+}
+
+.source-list p {
+  margin-block: 0.25rem 0;
+  color: var(--muted);
+}
+
+@media (max-width: 650px) {
+  .memorial-section,
+  .bibliography-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .memorial-section {
+    padding-block: 2rem;
+  }
+
+  .chronology li {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .archive-empty,
+  .rights-note {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,194 @@
+<header class="page-header">
+  <span class="eyebrow">Личная полка · между устройствами</span>
+  <h1>Библиотека</h1>
+  <p class="lead">Книги, точные места чтения и новости авторов — без соревнования за время или прогресс.</p>
+</header>
+
+@if (status()) {
+  <p class="alert-success" role="status" aria-live="polite">{{ status() }}</p>
+}
+@if (error()) {
+  <div class="alert-error library-error" role="alert">
+    <span>{{ error() }}</span>
+    <button class="btn" type="button" (click)="retry()">Повторить</button>
+  </div>
+}
+
+@if (!auth.sessionLoaded()) {
+  <p class="muted">Проверяем сессию…</p>
+} @else if (!auth.account()) {
+  <section class="card library-guest">
+    <h2>Библиотека и синхронизация доступны после входа</h2>
+    <p>Открытые произведения можно читать без регистрации. Позиции на этом устройстве сохранятся и будут отправлены в аккаунт после входа.</p>
+    <div class="cluster">
+      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: '/library' }">Войти</a>
+      <a class="btn" routerLink="/register">Зарегистрироваться</a>
+    </div>
+  </section>
+  <section class="library-local" aria-labelledby="local-reading-title">
+    <h2 id="local-reading-title">Недавно читали на этом устройстве</h2>
+    @if (localPositions().length === 0) {
+      <p class="muted">Здесь появятся книги после начала чтения.</p>
+      <a class="link-arrow" routerLink="/catalog">Выбрать произведение в каталоге</a>
+    } @else {
+      <ul class="library-list">
+        @for (position of localPositions(); track position.workPartId) {
+          <li class="card library-local-item">
+            <div>
+              <h3>{{ position.workTitle || 'Произведение' }}</h3>
+              @if (position.partTitle) { <p class="muted">{{ position.partTitle }}</p> }
+            </div>
+            <a class="btn" [routerLink]="['/read', position.workId, 'part', position.workPartId]">Продолжить</a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+} @else {
+  <details class="card library-notifications" [open]="notifications().unreadCount > 0">
+    <summary>Уведомления (непрочитано: {{ notifications().unreadCount }})</summary>
+    <div class="library-notifications__body">
+      @if (notifications().unreadCount > 0) {
+        <button class="btn" type="button" (click)="markAllRead()">Отметить все прочитанными</button>
+      }
+      @if (notifications().items.length === 0) {
+        <p class="muted">Новых уведомлений нет.</p>
+      } @else {
+        <ul class="library-list">
+          @for (notification of notifications().items; track notification.id) {
+            <li class="library-notification" [class.library-notification--unread]="!notification.readAt">
+              <div>
+                @if (!notification.readAt) { <span class="badge">Новое</span> }
+                <h3>{{ notification.title }}</h3>
+                <p>{{ notification.body }}</p>
+                <p class="meta">{{ notification.createdAt | date: 'd MMMM y, HH:mm' }}</p>
+              </div>
+              <div class="cluster">
+                @if (safeNotificationUrl(notification.url, notification.isWorkAvailable); as url) {
+                  <a [routerLink]="url">Открыть</a>
+                }
+                @if (!notification.readAt) {
+                  <button class="btn" type="button" (click)="markRead(notification.id)">Прочитано</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </details>
+
+  <div class="library-sections" role="group" aria-label="Разделы библиотеки">
+    <button class="btn" type="button" [attr.aria-pressed]="section() === 'shelves'" (click)="selectSection('shelves')">Полки библиотеки</button>
+    <button class="btn" type="button" [attr.aria-pressed]="section() === 'favorites'" (click)="selectSection('favorites')">Избранное</button>
+    <button class="btn" type="button" [attr.aria-pressed]="section() === 'history'" (click)="selectSection('history')">История</button>
+    <button class="btn" type="button" [attr.aria-pressed]="section() === 'subscriptions'" (click)="selectSection('subscriptions')">Подписки</button>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Загрузка раздела…</p>
+  } @else {
+    @if (section() === 'shelves' || section() === 'favorites') {
+      @if (section() === 'shelves') {
+        <div class="library-shelves" role="group" aria-label="Фильтр полок">
+          <button class="btn" type="button" [attr.aria-pressed]="shelf() === 'all'" (click)="selectShelf('all')">Все полки</button>
+          <button class="btn" type="button" [attr.aria-pressed]="shelf() === 'reading'" (click)="selectShelf('reading')">Читаю</button>
+          <button class="btn" type="button" [attr.aria-pressed]="shelf() === 'later'" (click)="selectShelf('later')">Отложено</button>
+          <button class="btn" type="button" [attr.aria-pressed]="shelf() === 'finished'" (click)="selectShelf('finished')">Прочитано</button>
+        </div>
+      }
+      @if (items().length === 0) {
+        <section class="card library-empty">
+          <h2>{{ section() === 'favorites' ? 'В избранном пока пусто' : 'На этой полке пока пусто' }}</h2>
+          <p>Добавляйте произведения из каталога, чтобы вернуться к ним позже.</p>
+          <a class="btn btn-primary" routerLink="/catalog">Перейти в каталог</a>
+        </section>
+      } @else {
+        <ul class="library-list">
+          @for (item of items(); track item.workId) {
+            <li class="card library-item">
+              @if (item.work; as work) {
+                <div class="library-item__main">
+                  <div>
+                    <span class="badge">{{ item.shelf === 'reading' ? 'Читаю' : item.shelf === 'later' ? 'Отложено' : 'Прочитано' }}</span>
+                    <h2><a [routerLink]="['/works', work.slug]">{{ work.title }}</a></h2>
+                    <p class="muted">{{ work.authorName }} · {{ work.type }}</p>
+                  </div>
+                  @if (item.progress !== null) {
+                    <div class="library-progress">
+                      <label [for]="'progress-' + item.workId">Прогресс чтения</label>
+                      <progress [id]="'progress-' + item.workId" [value]="item.progress" max="100"></progress>
+                      <span>{{ item.progress | number: '1.0-0' }}%</span>
+                    </div>
+                  }
+                  <div class="cluster">
+                    <a class="btn btn-primary" [routerLink]="['/read', item.workId]">Читать</a>
+                    <label class="library-shelf-select">Полка для {{ work.title }}
+                      <select [value]="item.shelf" (change)="changeShelf(item, $event)">
+                        <option value="reading">Читаю</option>
+                        <option value="later">Отложено</option>
+                        <option value="finished">Прочитано</option>
+                      </select>
+                    </label>
+                    <button class="btn" type="button" [attr.aria-pressed]="item.isFavorite" (click)="toggleFavorite(item)">{{ item.isFavorite ? 'Убрать из избранного' : 'В избранное' }}</button>
+                  </div>
+                </div>
+              } @else {
+                <div class="library-item__main">
+                  <h2>Этот материал сейчас скрыт или удалён</h2>
+                  <p class="muted">Его название и содержимое не выдаются. Запись можно убрать из вашей библиотеки.</p>
+                </div>
+              }
+              <button class="btn library-remove" type="button" (click)="removeItem(item)">Убрать из библиотеки</button>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @if (section() === 'shelves') {
+      <app-recommendation-shelf source="forYou" title="Рекомендации для вас" />
+    } @else if (section() === 'history') {
+      @if (history().length === 0) {
+        <p class="card">История чтения пока пуста.</p>
+      } @else {
+        <ul class="library-list">
+          @for (entry of history(); track entry.workId + ':' + entry.workPartId) {
+            <li class="card library-history-item">
+              @if (entry.work; as work) {
+                <div>
+                  <h2>{{ work.title }}</h2>
+                  @if (entry.partTitle) { <p>{{ entry.partTitle }}</p> }
+                  <p class="meta">Последнее чтение: {{ entry.lastReadAt | date: 'd MMMM y, HH:mm' }}</p>
+                </div>
+                @if (entry.workPartId) {
+                  <a class="btn" [routerLink]="['/read', entry.workId, 'part', entry.workPartId]">Продолжить</a>
+                }
+              } @else {
+                <p>Этот материал сейчас скрыт или удалён.</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      @if (subscriptions().length === 0) {
+        <section class="card library-empty">
+          <h2>Вы пока ни на кого не подписаны</h2>
+          <p>Уведомления о новых открытых работах выбранных авторов будут появляться здесь и на панели уведомлений.</p>
+        </section>
+      } @else {
+        <ul class="library-list">
+          @for (subscription of subscriptions(); track subscription.authorId) {
+            <li class="card library-history-item">
+              <div>
+                <h2>{{ subscription.authorName }}</h2>
+                <p class="meta">Подписка с {{ subscription.subscribedAt | date: 'd MMMM y' }}</p>
+              </div>
+              <button class="btn" type="button" (click)="unsubscribe(subscription)">Отписаться</button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+}

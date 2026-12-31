@@ -1,0 +1,148 @@
+<section class="moderation-panel" aria-labelledby="moratoriums-panel-title">
+  <h2 id="moratoriums-panel-title">Моратории на произведения и главы</h2>
+  <div class="panel-error alert-error" role="alert">{{ error() }}</div>
+  <div class="panel-notice alert-success" role="status">{{ notice() }}</div>
+
+  <form class="panel-form" method="post" action="" novalidate aria-labelledby="new-moratorium-title" (submit)="submitNewMoratorium($event)">
+    <h3 id="new-moratorium-title">Наложить мораторий</h3>
+    <div class="form-columns">
+      <div class="field">
+        <label for="moratorium-target-type">Тип объекта</label>
+        <select id="moratorium-target-type" [value]="targetType()" (change)="updateTargetType($event)">
+          <option value="work" [selected]="targetType() === 'work'">Книга / произведение целиком</option>
+          <option value="part" [selected]="targetType() === 'part'">Глава / часть</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="moratorium-target-id">ID (GUID) работы или главы</label>
+        <p class="field-hint" id="moratorium-target-hint">Укажите GUID существующей работы или части. Сервер проверит существование и права.</p>
+        <input id="moratorium-target-id" type="text" required aria-describedby="moratorium-target-hint" [value]="targetId()" (input)="updateTargetId($event)" />
+      </div>
+    </div>
+    <div class="form-columns">
+      <div class="field">
+        <label for="moratorium-reason-code">Причина ограничения</label>
+        <select id="moratorium-reason-code" [value]="reasonCode()" (change)="updateReasonCode($event)">
+          <option value="rights-claim" [selected]="reasonCode() === 'rights-claim'">Жалоба на авторские права</option>
+          <option value="illegal-content" [selected]="reasonCode() === 'illegal-content'">Неприемлемое или незаконное содержимое</option>
+          <option value="harassment" [selected]="reasonCode() === 'harassment'">Домогательства или травля</option>
+          <option value="spam" [selected]="reasonCode() === 'spam'">Спам</option>
+          <option value="personal-data" [selected]="reasonCode() === 'personal-data'">Персональные данные</option>
+          <option value="court-order" [selected]="reasonCode() === 'court-order'">Судебный акт</option>
+          <option value="other-policy" [selected]="reasonCode() === 'other-policy'">Другое нарушение правил</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="moratorium-duration">Срок ограничения</label>
+        <select id="moratorium-duration" class="moratorium-duration-select" [value]="durationSelection()" (change)="updateDuration($event)">
+          <option value="12" [selected]="durationSelection() === '12'">12 часов</option>
+          <option value="24" [selected]="durationSelection() === '24'">24 часа</option>
+          <option value="48" [selected]="durationSelection() === '48'">48 часов (по умолчанию)</option>
+          <option value="72" [selected]="durationSelection() === '72'">3 дня (72 часа)</option>
+          <option value="168" [selected]="durationSelection() === '168'">7 дней (168 часов)</option>
+          <option value="indefinite" [selected]="durationSelection() === 'indefinite'">Пока не сниму (без даты окончания)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="moratorium-reason-text">Обоснование для автора (обязательно, видит автор)</label>
+      <p class="field-hint" id="moratorium-reason-hint">Укажите причину ограничения понятным языком — автор увидит этот текст.</p>
+      <textarea id="moratorium-reason-text" rows="3" required aria-describedby="moratorium-reason-hint" [value]="reasonText()" (input)="updateReasonText($event)"></textarea>
+    </div>
+    <div class="field">
+      <label for="moratorium-internal-note">Внутренняя заметка для команды (необязательно — видна только модераторам, автору не передаётся)</label>
+      <input id="moratorium-internal-note" type="text" [value]="internalNote()" (input)="updateInternalNote($event)" />
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="busy()">Наложить мораторий</button>
+  </form>
+
+  <section class="panel-form" aria-labelledby="moratorium-list-title">
+    <div class="cluster">
+      <h3 id="moratorium-list-title">Зарегистрированные моратории</h3>
+      <span class="badge">Всего: {{ filteredItems().length }}</span>
+      <button class="btn" type="button" (click)="loadItems()">Обновить</button>
+    </div>
+    <div class="check-field">
+      <input id="moratorium-active-only" type="checkbox" [checked]="activeOnly()" (change)="updateActiveOnly($event)" />
+      <label for="moratorium-active-only">Показать только активные</label>
+    </div>
+    @if (loading()) {<p role="status">Загружаем моратории…</p>}
+    @if (!loading() && !filteredItems().length) {<p class="muted">Моратории по выбранному фильтру не найдены.</p>}
+    <ul class="moderation-list">
+      @for (item of filteredItems(); track item.id) {
+        <li>
+          <div class="cluster">
+            <strong>{{ item.targetType === 'part' ? 'Глава' : 'Книга' }} · {{ moratoriumStatusLabel(item.status) }}</strong>
+            <span class="badge">{{ moratoriumReasonLabel(item.reasonCode) }}</span>
+          </div>
+          <p class="meta">ID цели: <code>{{ item.targetId }}</code></p>
+          <p class="moderation-text">{{ item.reasonText }}</p>
+          <p>Начало: {{ item.startsAt | date: 'medium' }}</p>
+          @if (item.isIndefinite) {
+            <p><strong>Пока не сниму — срок окончания не установлен.</strong></p>
+          } @else if (item.endsAt) {
+            <p>Окончание: {{ item.endsAt | date: 'medium' }}</p>
+          }
+          @if (item.internalNote) {<p class="moderation-text"><strong>Внутренняя заметка (не видна автору):</strong> {{ item.internalNote }}</p>}
+          @if (item.liftReason) {<p>Причина снятия: {{ item.liftReason }}</p>}
+          @if (item.status === 'active') {
+            <div class="panel-actions">
+              <button class="btn" type="button" (click)="openAction('lift', item)">Снять мораторий</button>
+              <button class="btn" type="button" (click)="openAction('extend', item)">Продлить / изменить срок</button>
+              <button class="btn" type="button" (click)="openAction('reason', item)">Изменить причину</button>
+            </div>
+          }
+          <details>
+            <summary>История изменений ({{ item.history.length }})</summary>
+            <ol>
+              @for (entry of item.history; track entry.id) {
+                <li>{{ moratoriumHistoryLabel(entry.eventType) }} · {{ entry.occurredAt | date: 'medium' }}<p class="moderation-text">{{ entry.note }}</p></li>
+              }
+            </ol>
+          </details>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <dialog #actionDialog aria-labelledby="moratorium-action-title" (close)="onDialogClosed()">
+    <form class="dialog-form" method="post" action="" novalidate (submit)="submitAction($event)">
+      <h3 id="moratorium-action-title">{{ actionTitle() }}</h3>
+      @if (actionKind() === 'extend') {
+        <div class="field">
+          <label for="moratorium-action-duration">Новый срок</label>
+          <select id="moratorium-action-duration" [value]="actionDuration()" (change)="updateActionDuration($event)">
+            <option value="12" [selected]="actionDuration() === '12'">12 часов</option>
+            <option value="24" [selected]="actionDuration() === '24'">24 часа</option>
+            <option value="48" [selected]="actionDuration() === '48'">48 часов (по умолчанию)</option>
+            <option value="72" [selected]="actionDuration() === '72'">3 дня (72 часа)</option>
+            <option value="168" [selected]="actionDuration() === '168'">7 дней (168 часов)</option>
+            <option value="indefinite" [selected]="actionDuration() === 'indefinite'">Пока не сниму</option>
+          </select>
+        </div>
+      }
+      @if (actionKind() === 'reason') {
+        <div class="field">
+          <label for="moratorium-action-code">Код причины</label>
+          <select id="moratorium-action-code" [value]="actionReasonCode()" (change)="updateActionReasonCode($event)">
+            <option value="rights-claim" [selected]="actionReasonCode() === 'rights-claim'">Жалоба на авторские права</option>
+            <option value="illegal-content" [selected]="actionReasonCode() === 'illegal-content'">Неприемлемое или незаконное содержимое</option>
+            <option value="harassment" [selected]="actionReasonCode() === 'harassment'">Домогательства или травля</option>
+            <option value="spam" [selected]="actionReasonCode() === 'spam'">Спам</option>
+            <option value="personal-data" [selected]="actionReasonCode() === 'personal-data'">Персональные данные</option>
+            <option value="court-order" [selected]="actionReasonCode() === 'court-order'">Судебный акт</option>
+            <option value="other-policy" [selected]="actionReasonCode() === 'other-policy'">Другое нарушение правил</option>
+          </select>
+        </div>
+      }
+      <div class="field">
+        <label for="moratorium-action-reason">{{ actionReasonLabel() }}</label>
+        <textarea id="moratorium-action-reason" rows="4" [value]="actionReasonText()" (input)="updateActionReasonText($event)"></textarea>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" type="button" (click)="closeActionDialog(actionDialog)">Отмена</button>
+        <button class="btn btn-primary moratorium-action-confirm" type="submit" [disabled]="!actionReasonText().trim() || busy()">Подтвердить</button>
+      </div>
+    </form>
+  </dialog>
+</section>

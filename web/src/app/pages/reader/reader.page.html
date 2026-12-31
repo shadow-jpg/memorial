@@ -1,0 +1,229 @@
+<div class="reader-page" [class]="readerClasses()">
+  <header class="reader-toolbar" #topBar>
+    <div class="reader-toolbar__row">
+      @if (work(); as currentWork) {
+        <a class="reader-back" [routerLink]="['/works', currentWork.workSlug]">← К карточке произведения</a>
+      } @else {
+        <a class="reader-back" routerLink="/catalog">← В каталог</a>
+      }
+      <div class="reader-toolbar__actions">
+        <button
+          class="btn"
+          type="button"
+          aria-expanded="settingsOpen()"
+          aria-controls="reader-settings"
+          (click)="toggleSettings()"
+        >Настройки текста</button>
+        @if (content()) {
+          <button class="btn" type="button" (click)="copyQuote()">Скопировать цитату с источником</button>
+        }
+      </div>
+    </div>
+    @if (settingsOpen()) {
+      <form class="reader-settings" id="reader-settings" aria-label="Настройки отображения текста">
+        <div class="reader-setting reader-setting--size">
+          <span id="reader-size-label">Размер шрифта</span>
+          <div class="reader-size-buttons" role="group" aria-labelledby="reader-size-label">
+            <button class="btn" type="button" aria-label="Уменьшить размер шрифта" [disabled]="settings().fontSize === 0" (click)="adjustFontSize(-1)">А−</button>
+            <span aria-live="off">Уровень {{ settings().fontSize + 1 }} из 5</span>
+            <button class="btn" type="button" aria-label="Увеличить размер шрифта" [disabled]="settings().fontSize === 4" (click)="adjustFontSize(1)">А+</button>
+          </div>
+        </div>
+        <label class="reader-setting">Шрифт
+          <select [value]="settings().font" (change)="updateFont($event)">
+            <option value="serif">С засечками (Serif)</option>
+            <option value="sans">Без засечек</option>
+          </select>
+        </label>
+        <label class="reader-setting">Межстрочный интервал
+          <select [value]="settings().lineHeight" (change)="updateLineHeight($event)">
+            <option [value]="1.5">1.5</option>
+            <option [value]="1.7">1.7</option>
+            <option [value]="2">2.0</option>
+          </select>
+        </label>
+        <label class="reader-setting">Поля
+          <select [value]="settings().margins" (change)="updateMargins($event)">
+            <option value="narrow">Узкие</option>
+            <option value="medium">Средние</option>
+            <option value="wide">Широкие</option>
+          </select>
+        </label>
+        <label class="reader-setting">Ширина колонки
+          <select [value]="settings().column" (change)="updateColumn($event)">
+            <option value="narrow">Узкая</option>
+            <option value="medium">Средняя</option>
+            <option value="wide">Широкая</option>
+          </select>
+        </label>
+        <label class="reader-setting">Тема читалки
+          <select [value]="settings().theme" (change)="updateTheme($event)">
+            <option value="app">Как в приложении</option>
+            <option value="paper">Светлая бумага</option>
+            <option value="dark">Тёмная</option>
+          </select>
+        </label>
+      </form>
+    }
+  </header>
+
+  @if (statusMessage()) {
+    <p class="reader-status" role="status" aria-live="polite">{{ statusMessage() }}</p>
+  }
+  @if (manualQuote(); as quote) {
+    <label class="reader-manual-quote">Цитата для ручного копирования
+      <textarea readonly [value]="quote" (focus)="selectQuote($any($event.target))"></textarea>
+    </label>
+  }
+
+  @if (loadingWork()) {
+    <p class="reader-loading">Загрузка произведения…</p>
+  } @else if (workError()) {
+    <section class="card reader-message">
+      <h1>{{ workError() === 'not-found' ? 'Произведение не найдено или скрыто' : 'Читалка временно недоступна' }}</h1>
+      <p>Открытый текст не был выдан. Вы можете вернуться к другим произведениям.</p>
+      <a class="btn btn-primary" routerLink="/catalog">В каталог</a>
+    </section>
+  } @else if (work(); as currentWork) {
+    <header class="reader-heading">
+      <p class="eyebrow">{{ currentWork.authorName }}</p>
+      <h1>{{ content()?.partTitle || currentWork.title }}</h1>
+      @if (content()) {
+        <p class="reader-work-title">{{ currentWork.title }}</p>
+      }
+    </header>
+
+    @if (currentWork.accessModel === 'metadataOnly') {
+      <section class="card reader-message">
+        <h2>Это библиографическая запись</h2>
+        <p>Полный текст не опубликован. Доступны сведения о произведении и его издании.</p>
+        <a class="btn btn-primary" [routerLink]="['/works', currentWork.workSlug]">Открыть карточку произведения</a>
+      </section>
+    } @else {
+      @if (currentWork.accessModel === 'paid' && !currentWork.canReadFullText) {
+        <p class="reader-access-note">Платное произведение: доступны только бесплатные фрагменты. Полный текст не выдаётся без права доступа.</p>
+      }
+      <details class="reader-toc">
+        <summary>Оглавление и доступные части</summary>
+        <nav aria-label="Оглавление читалки">
+          <ul>
+            @for (part of currentWork.parts; track part.id) {
+              <li>
+                @if (part.accessible) {
+                  <a [routerLink]="['/read', currentWork.workId, 'part', part.id]" [attr.aria-current]="selectedPart()?.id === part.id ? 'page' : null">{{ part.title }}</a>
+                } @else {
+                  <span>{{ part.title }} <small>(требуется доступ)</small></span>
+                }
+              </li>
+            }
+          </ul>
+        </nav>
+      </details>
+
+      @if (loadingPart()) {
+        <p class="reader-loading">Загрузка текста…</p>
+      } @else if (partError()) {
+        <section class="card reader-message" role="alert">
+          @if (partError() === 'paid') {
+            <h2>Эта часть доступна при полном доступе</h2>
+            <p>Текст платной части не загружался и не добавлялся на страницу. Откройте доступный фрагмент или карточку книги.</p>
+          } @else if (partError() === 'not-found') {
+            <h2>Эта часть скрыта, удалена или временно недоступна</h2>
+            <p>Оглавление содержит оставшиеся доступные части произведения.</p>
+          } @else {
+            <h2>Не удалось загрузить текст</h2>
+            <p>Проверьте соединение и откройте часть ещё раз.</p>
+          }
+          <a class="btn" [routerLink]="['/works', currentWork.workSlug]">Карточка произведения</a>
+        </section>
+      } @else if (content(); as currentContent) {
+        @if (copyLimited()) {
+          <p class="reader-access-note">Автор включил ограничение ручного копирования. Вы можете скопировать короткую цитату с указанием источника.</p>
+        }
+        <article class="reader-article" aria-label="Текст главы">
+          <div
+            class="reader-protection-surface"
+            [class.reader-copy-limited]="copyLimited()"
+            (contextmenu)="onRestrictedEvent($event)"
+            (dragstart)="onRestrictedEvent($event)"
+          >
+            @if (currentContent.deliveryToken) {
+              <div hidden [attr.data-delivery-token]="currentContent.deliveryToken"></div>
+            }
+            <div class="reader-content" #contentContainer>
+              @for (block of currentContent.blocks; track block.blockId) {
+                @switch (block.type) {
+                  @case ('text') {
+                    <p class="reader-block reader-text" [attr.data-block-id]="block.blockId">{{ block.text }}</p>
+                  }
+                  @case ('quote') {
+                    <blockquote class="reader-block reader-quote" [attr.data-block-id]="block.blockId">{{ block.text }}</blockquote>
+                  }
+                  @case ('heading') {
+                    @if (block.level === 3) {
+                      <h3 class="reader-block" [attr.data-block-id]="block.blockId">{{ block.text }}</h3>
+                    } @else {
+                      <h2 class="reader-block" [attr.data-block-id]="block.blockId">{{ block.text }}</h2>
+                    }
+                  }
+                  @case ('image') {
+                    <figure class="reader-block reader-figure" [class.reader-figure--external]="block.isExternal && (!block.width || !block.height)" [attr.data-block-id]="block.blockId">
+                      @if (safeImageUrl(block); as imageUrl) {
+                        @if (!imageErrors().has(block.blockId)) {
+                          <div class="reader-image-frame">
+                            <img
+                              [src]="imageUrl"
+                              [alt]="block.alt || ''"
+                              [attr.width]="block.width && block.width > 0 ? block.width : null"
+                              [attr.height]="block.height && block.height > 0 ? block.height : null"
+                              loading="lazy"
+                              decoding="async"
+                              (error)="markImageError(block.blockId)"
+                            />
+                          </div>
+                        } @else {
+                          <p class="reader-image-error" role="alert">Изображение временно недоступно. <a [href]="imageUrl" rel="ugc nofollow noopener">Открыть источник</a></p>
+                        }
+                        @if (block.isExternal) {
+                          <p class="reader-external">Внешний источник изображения</p>
+                        }
+                        <figcaption>
+                          @if (block.caption) { <span>{{ block.caption }}</span> }
+                          @if (block.source) { <span>Источник: {{ block.source }}</span> }
+                          @if (block.rights) { <span>Права: {{ block.rights }}</span> }
+                        </figcaption>
+                      } @else {
+                        <p class="reader-image-error" role="alert">У изображения отсутствует безопасный адрес.</p>
+                      }
+                    </figure>
+                  }
+                  @case ('footnote') {
+                    <aside class="reader-block reader-footnote" [attr.data-block-id]="block.blockId">{{ block.text }}</aside>
+                  }
+                  @case ('pageBreak') {
+                    <hr class="reader-page-break" aria-hidden="true" />
+                  }
+                }
+              }
+            </div>
+            @if (copyLimited()) {
+              <div class="reader-protect-overlay" aria-hidden="true"></div>
+            }
+          </div>
+        </article>
+        <nav class="reader-part-navigation" aria-label="Переход между частями">
+          @if (previousPart(); as previous) {
+            <a class="btn" [routerLink]="['/read', currentWork.workId, 'part', previous.id]">← {{ previous.title }}</a>
+          } @else {
+            <span>Начало доступных частей</span>
+          }
+          @if (nextPart(); as next) {
+            <a class="btn" [routerLink]="['/read', currentWork.workId, 'part', next.id]">{{ next.title }} →</a>
+          } @else {
+            <span>Конец доступных частей</span>
+          }
+        </nav>
+      }
+    }
+  }
+</div>

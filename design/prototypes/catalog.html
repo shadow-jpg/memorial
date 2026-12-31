@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Общий литературный каталог | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Memorial</strong><small>Общая библиотека</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul><li><a href="memorial.html">Мемориал</a></li><li><a href="catalog.html" aria-current="page">Каталог</a></li><li><a href="reader.html">Читалка</a></li><li><a href="achievements.html">Достижения</a></li><li><a href="moderation.html">Модерация</a></li></ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell">
+    <section class="section flush" aria-labelledby="catalog-title">
+      <span class="eyebrow">Общая библиотека</span>
+      <h1 id="catalog-title">Книги, стихи<br>и новые голоса</h1>
+      <p class="lead">Мемориальный архив и произведения современных авторов остаются различимы, но встречаются в одном каталоге.</p>
+    </section>
+
+    <search class="card search-panel" aria-label="Поиск и фильтры каталога">
+      <form action="catalog.html" method="get">
+        <div class="search-row">
+          <div class="field"><label for="catalog-search">Название, автор или фраза</label><input id="catalog-search" name="q" type="search" placeholder="Например: северный свет"></div>
+          <div class="field"><label for="catalog-sort">Сортировка</label><select id="catalog-sort" name="sort"><option>Рекомендованные</option><option>Новые</option><option>Обсуждаемые</option><option>Завершённые</option></select></div>
+          <button class="button primary" type="submit">Найти</button>
+        </div>
+        <fieldset><legend>Тип произведения</legend><div class="filter-list">
+          <label class="filter-chip"><input type="checkbox" checked><span>Все формы</span></label>
+          <label class="filter-chip"><input type="checkbox"><span>Стихи</span></label>
+          <label class="filter-chip"><input type="checkbox"><span>Поэмы</span></label>
+          <label class="filter-chip"><input type="checkbox"><span>Сборники</span></label>
+          <label class="filter-chip"><input type="checkbox"><span>Проза</span></label>
+          <label class="filter-chip"><input type="checkbox"><span>Обычные книги</span></label>
+        </div></fieldset>
+      </form>
+    </search>
+
+    <section aria-labelledby="recommendations-title">
+      <div class="section-heading"><div><span class="eyebrow">Для вас</span><h2 id="recommendations-title">По вашим тихим часам</h2></div><p>Контентные рекомендации по темам природы, памяти и семейной истории. Причину подборки можно объяснить.</p></div>
+      <div class="book-grid">
+        <article class="card book-card">
+          <div class="book-cover"><span class="cover-letter" aria-hidden="true">У</span><span class="cover-title">Уходя,<br>оглянись</span></div>
+          <div class="book-body"><div class="cluster"><span class="badge success">Архив</span><span class="badge">Книга · 1990</span></div><h3>Валерий Егорович Свистунов</h3><p class="muted small">Название и год подтверждены публичной библиографией</p><div class="book-footer"><span class="price">Карточка архива</span><a class="button square" href="memorial.html">Подробнее</a></div></div>
+        </article>
+        <article class="card book-card">
+          <div class="book-cover"><span class="cover-letter" aria-hidden="true">Б</span><span class="cover-title">Стеклянный<br>берег</span></div>
+          <div class="book-body"><div class="cluster"><span class="badge info">Книга</span><span class="badge">Роман</span></div><h3>Мария Ветрова</h3><p class="muted small">12 глав · семейная проза · завершено</p><div class="book-footer"><span class="price">450 ₽</span><a class="button square" href="reader.html">Фрагмент</a></div></div>
+        </article>
+        <article class="card book-card">
+          <div class="book-cover"><span class="cover-letter" aria-hidden="true">Т</span><span class="cover-title">Тетрадь<br>дождя</span></div>
+          <div class="book-body"><div class="cluster"><span class="badge">Поэзия</span><span class="badge">Новое</span></div><h3>Илья Лесной</h3><p class="muted small">24 стихотворения · подписка на автора</p><div class="book-footer"><span class="price">Бесплатно</span><a class="button square" href="reader.html">Читать</a></div></div>
+        </article>
+        <article class="card book-card">
+          <div class="book-cover"><span class="cover-letter" aria-hidden="true">Х</span><span class="cover-title">Характер</span></div>
+          <div class="book-body"><div class="cluster"><span class="badge success">Архив</span><span class="badge">Книга · 1979</span></div><h3>Валерий Егорович Свистунов</h3><p class="muted small">Название и год подтверждены публичной библиографией</p><div class="book-footer"><span class="price">Карточка архива</span><a class="button square" href="memorial.html">Подробнее</a></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="new-title">
+      <div class="section-heading"><div><span class="eyebrow">Открыть новое</span><h2 id="new-title">Не только привычные полки</h2></div><p>Блок разнообразия не повторяет только любимые темы: здесь появляются другие жанры и авторы.</p></div>
+      <div class="card-grid">
+        <article class="card flat"><span class="badge">Документальная проза</span><h3>Город на одной странице</h3><p>Очерки о маленьких книжных магазинах.</p><button class="button" type="button" data-demo-action="Демо: произведение добавлено в «Отложено».">Отложить</button></article>
+        <article class="card flat"><span class="badge">Эссеистика</span><h3>О чём молчит переплёт</h3><p>История книг как семейных предметов.</p><button class="button" type="button" data-demo-action="Демо: произведение добавлено в «Отложено».">Отложить</button></article>
+        <article class="card flat"><span class="badge">Современная поэзия</span><h3>После полуночи</h3><p>Короткие тексты о городе и бессоннице.</p><button class="button" type="button" data-demo-action="Демо: произведение добавлено в «Отложено».">Отложить</button></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><span>Каталог · демонстрационные произведения</span><nav aria-label="Каталог"><ul><li><a href="memorial.html">Вернуться в мемориал</a></li><li><a href="achievements.html">Мои достижения</a></li></ul></nav></div></footer>
+</body>
+</html>

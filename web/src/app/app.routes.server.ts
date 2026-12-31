@@ -1,0 +1,25 @@
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Server },
+  { path: 'memorial', renderMode: RenderMode.Server },
+  { path: 'catalog', renderMode: RenderMode.Server },
+  { path: 'works/:slug', renderMode: RenderMode.Server },
+  { path: 'works/:slug/part/:partSlug', renderMode: RenderMode.Server },
+  { path: 'read/:workId', renderMode: RenderMode.Client },
+  { path: 'read/:workId/part/:partId', renderMode: RenderMode.Client },
+  { path: 'login', renderMode: RenderMode.Server },
+  { path: 'register', renderMode: RenderMode.Server },
+  { path: 'forgot-password', renderMode: RenderMode.Server },
+  { path: 'reset-password', renderMode: RenderMode.Server },
+  { path: 'confirm-email', renderMode: RenderMode.Server },
+  { path: 'account/**', renderMode: RenderMode.Client },
+  { path: 'library', renderMode: RenderMode.Client },
+  { path: 'achievements', renderMode: RenderMode.Server },
+  { path: 'studio/**', renderMode: RenderMode.Client },
+  { path: 'moderation/**', renderMode: RenderMode.Client },
+  { path: 'copyright/new', renderMode: RenderMode.Server },
+  { path: 'copyright/case/:publicId', renderMode: RenderMode.Server },
+  { path: 'legal/:page', renderMode: RenderMode.Server },
+  { path: '**', renderMode: RenderMode.Server },
+];

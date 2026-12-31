@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.case-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+.case-card {
+  min-inline-size: 0;
+}
+.case-card h2 {
+  font-size: 1.45rem;
+}
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.85rem;
+}
+.status-card {
+  padding: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+.status-card h2 {
+  margin-block-end: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+.status-card p {
+  margin: 0;
+}
+.case-body-text,
+.message-text,
+.objection-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.case-list,
+.case-events,
+.evidence-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.case-list > li,
+.case-events > li,
+.evidence-list > li {
+  min-inline-size: 0;
+  padding-block: 0.85rem;
+  border-block-start: 1px solid var(--border);
+}
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+details {
+  min-inline-size: 0;
+}
+summary {
+  min-block-size: var(--target-size);
+  cursor: pointer;
+}
+.case-card .field {
+  max-inline-size: none;
+  margin-block-start: 0.85rem;
+}
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+.check-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+  margin-block: 0.75rem;
+}
+.check-field input {
+  inline-size: 1.3rem;
+  min-block-size: 1.3rem;
+}
+.inline-notice:empty,
+.inline-error:empty {
+  display: none;
+}
+.viewer-note {
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--info-soft);
+}
+.access-form {
+  max-inline-size: 48rem;
+}
+@media (min-width: 800px) {
+  .two-column-case {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
+@media (forced-colors: active) {
+  .status-card,
+  .viewer-note {
+    border-color: CanvasText;
+  }
+}

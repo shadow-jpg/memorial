@@ -1,0 +1,19 @@
+<article class="work-card">
+  <div class="work-card__badges">
+    <span class="badge">{{ typeLabel(work().type) }}</span>
+    <span class="work-card__access">{{ accessLabel(work().accessModel, work().hasPublicText) }}</span>
+  </div>
+  <h3 class="work-card__title">
+    <a [routerLink]="['/works', work().slug]">{{ work().title }}</a>
+  </h3>
+  <p class="work-card__byline">
+    <a [routerLink]="['/catalog']" [queryParams]="{ author: work().authorSlug }">{{ work().authorName }}</a>
+    @if (work().publicationYear !== null) {
+      <span aria-hidden="true"> · </span>{{ work().publicationYear }}
+    }
+  </p>
+  <p class="work-card__annotation">{{ work().annotation }}</p>
+  <a class="work-card__link" [routerLink]="['/works', work().slug]">
+    {{ work().hasPublicText ? 'Читать произведение' : 'Открыть карточку' }}<span aria-hidden="true"> →</span>
+  </a>
+</article>

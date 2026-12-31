@@ -1,0 +1,129 @@
+@if (data(); as detail) {
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol>
+      @for (crumb of detail.breadcrumb; track crumb.path; let last = $last) {
+        <li>
+          @if (last) {
+            <a [routerLink]="crumb.path" aria-current="page">{{ crumb.name }}</a>
+          } @else {
+            <a [routerLink]="crumb.path">{{ crumb.name }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <article class="work-header">
+    @if (detail.work.coverUrl) {
+      <img class="work-cover" [src]="detail.work.coverUrl" [alt]="detail.work.coverAlt || ''" width="640" height="840" />
+    }
+    <div class="work-header__copy">
+      <span class="eyebrow">{{ typeLabel(detail.work.type) }}</span>
+      <h1>{{ detail.work.title }}</h1>
+      <p class="work-byline">
+        <a [routerLink]="['/catalog']" [queryParams]="{ author: detail.work.authorSlug }">{{ detail.work.authorName }}</a>
+        @if (detail.work.publicationYear !== null) {
+          <span aria-hidden="true"> · </span>{{ detail.work.publicationYear }}
+        }
+      </p>
+      <div class="cluster work-badges">
+        <span class="badge">{{ accessLabel(detail.work.accessModel, detail.work.hasPublicText) }}</span>
+        <span class="meta">{{ detail.work.isCompleted ? 'Завершено' : 'Работа продолжается' }}</span>
+      </div>
+      <p class="work-annotation">{{ detail.work.annotation }}</p>
+      @if (detail.work.accessModel === 'metadataOnly') {
+        <p class="rights-copy">Библиографическая запись, полный текст не опубликован.</p>
+      } @else if (detail.work.rightsStatus === 'pending' && detail.work.accessModel !== 'free') {
+        <p class="rights-copy">Права на публикацию текста уточняются.</p>
+      }
+      @if (detail.work.hasPublicText && firstPublicPart(); as part) {
+        <div class="cluster work-actions">
+          <a class="btn btn-primary" [routerLink]="['/works', detail.work.slug, 'part', part.slug]">Читать на веб-странице</a>
+          <a class="btn" [routerLink]="['/read', detail.work.id]">Открыть в читалке</a>
+        </div>
+      }
+    </div>
+  </article>
+
+  <section class="work-section" aria-labelledby="contents-title">
+    <h2 id="contents-title">Содержание</h2>
+    @if (detail.parts.length) {
+      <ol class="contents-list">
+        @for (part of detail.parts; track part.id) {
+          <li>
+            <span class="contents-list__number">{{ part.order }}</span>
+            @if (part.hasPublicText) {
+              <a [routerLink]="['/works', detail.work.slug, 'part', part.slug]">{{ part.title }}<span> — читать</span></a>
+            } @else {
+              <span>{{ part.title }} <small>— текст недоступен публично</small></span>
+            }
+          </li>
+        }
+      </ol>
+    } @else if (detail.work.accessModel === 'metadataOnly') {
+      <p class="work-empty">Оглавление и полный текст появятся после подтверждения прав и добавления проверенных экземпляров.</p>
+    } @else {
+      <p class="work-empty">Оглавление пока не опубликовано.</p>
+    }
+  </section>
+
+  <aside class="work-section work-metadata" aria-labelledby="metadata-title">
+    <h2 id="metadata-title">Сведения о произведении</h2>
+    <dl>
+      @if (detail.work.isbn) {
+        <div><dt>ISBN</dt><dd>{{ detail.work.isbn }}</dd></div>
+      }
+      <div><dt>Тип</dt><dd>{{ typeLabel(detail.work.type) }}</dd></div>
+      @if (detail.work.publicationYear !== null) {
+        <div><dt>Год публикации</dt><dd>{{ detail.work.publicationYear }}</dd></div>
+      }
+    </dl>
+    @if (detail.work.tags.length) {
+      <ul class="tag-list" aria-label="Теги">
+        @for (tag of detail.work.tags; track tag) {
+          <li><a [routerLink]="['/catalog']" [queryParams]="{ tag: tag }">{{ tag }}</a></li>
+        }
+      </ul>
+    }
+    @if (detail.work.sourceUrl) {
+      <a [href]="detail.work.sourceUrl" target="_blank" rel="noopener noreferrer">Источник библиографических сведений</a>
+    }
+  </aside>
+
+  @if (detail.relatedWorks.length) {
+    <section class="work-section" aria-labelledby="related-title">
+      <h2 id="related-title">Похожие произведения</h2>
+      <div class="work-grid">
+        @for (work of detail.relatedWorks; track work.id) {
+          <app-work-card [work]="work" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (detail.work.isMemorial) {
+    <a class="floating-books-link memorial-books-fab" routerLink="/catalog" aria-label="Все книги" title="Все книги">
+      <img src="/assets/book-catalog-icon.png" alt="" width="24" height="24" />
+      <span>Все книги</span>
+    </a>
+  }
+} @else if (redirecting()) {
+  <header class="page-header">
+    <h1>Адрес произведения изменился</h1>
+    <p class="lead">Переходим к актуальной канонической странице.</p>
+  </header>
+} @else if (errorKind(); as error) {
+  <header class="page-header error-page">
+    <span class="eyebrow">{{ error === 'gone' ? 'Ошибка 410' : error === 'not-found' ? 'Ошибка 404' : 'Ошибка загрузки' }}</span>
+    <h1>{{ error === 'gone' ? 'Произведение удалено' : error === 'not-found' ? 'Произведение не найдено' : 'Не удалось загрузить страницу' }}</h1>
+    <p class="lead">
+      {{ error === 'gone' ? 'Этот адрес больше не ведёт к публичному тексту.' : error === 'not-found' ? 'Произведение не существует или не опубликовано для открытого чтения.' : 'Проверьте соединение и повторите попытку позже.' }}
+    </p>
+    <a class="btn btn-primary" routerLink="/catalog">Вернуться в каталог</a>
+  </header>
+} @else {
+  <header class="page-header">
+    <h1>Произведение</h1>
+    <p class="lead">Загружаем карточку и оглавление…</p>
+  </header>
+}

@@ -1,0 +1,158 @@
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.breadcrumbs li + li::before {
+  content: "›" / "";
+  color: var(--muted);
+}
+
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.part-header {
+  max-inline-size: 68ch;
+  margin-inline: auto;
+  padding-block: 1rem 2.5rem;
+  text-align: center;
+}
+
+.part-header h1 {
+  font-size: clamp(2.45rem, 2rem + 2vw, 4rem);
+}
+
+.part-header p {
+  color: var(--muted);
+}
+
+.public-text {
+  margin-inline: auto;
+  padding-block: 2rem;
+  border-block: 1px solid var(--border);
+  font-size: clamp(1.13rem, 1.05rem + 0.3vw, 1.3rem);
+  line-height: 1.8;
+}
+
+.poem-line-block {
+  margin-block: 0 1.5em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.prose-quote {
+  margin: 2rem 0;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 3px solid var(--accent);
+  color: var(--muted);
+  font-size: 1.08em;
+}
+
+.text-figure {
+  margin: 2rem 0;
+}
+
+.text-figure img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.text-figure figcaption {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+.footnote {
+  margin-block: 2rem;
+  padding: 1rem;
+  border-block-start: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.page-break {
+  margin-block: 3rem;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.quote-tools {
+  max-inline-size: 68ch;
+  margin: 2rem auto 0;
+  padding: 1.25rem;
+  background: var(--surface-muted);
+}
+
+.quote-tools h2 {
+  font-size: 1.35rem;
+}
+
+.quote-tools > p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.copy-status:empty {
+  display: none;
+}
+
+.manual-quote {
+  max-inline-size: none;
+}
+
+.part-navigation {
+  max-inline-size: 68ch;
+  margin: 3rem auto 0;
+}
+
+.part-navigation__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.part-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  font-weight: 650;
+}
+
+.part-navigation__placeholder {
+  min-inline-size: 1px;
+}
+
+@media (max-width: 380px) {
+  .public-text {
+    font-size: 1.08rem;
+  }
+
+  .part-navigation__links {
+    flex-direction: column;
+    gap: 0;
+  }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Валерий Егорович Свистунов — мемориал | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержанию</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Memorial</strong><small>Слово остаётся</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul>
+      <li><a href="memorial.html" aria-current="page">Мемориал</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html">Читалка</a></li><li><a href="achievements.html">Достижения</a></li><li><a href="moderation.html">Модерация</a></li>
+    </ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell">
+    <section class="hero" aria-labelledby="poet-name">
+      <div>
+        <span class="eyebrow">Отдельный мемориальный раздел · биография по источнику</span>
+        <h1 id="poet-name">Валерий Егорович<br>Свистунов</h1>
+        <p class="lead">Родился 17 января 1947 года в Донецке. Поэт, журналист, работал в строительстве, на радио и телевидении. Публиковать стихи начал в 1967 году.</p>
+        <div class="hero-actions"><a class="button primary" href="#works">Книги и публикации</a><a class="button" href="#timeline">Хронология жизни</a></div>
+      </div>
+      <article class="card poet-card">
+        <span class="badge success">Источник проверен</span>
+        <h2>Поэт и журналист</h2>
+        <p class="muted">Публикации в газетах, альманахах «Поэзия» и «Истоки», коллективных сборниках и авторских книгах.</p>
+        <hr class="divider">
+        <p class="small">Перед публикацией полного архива каждый текст, вариант редакции, фотография и аудиозапись получат отдельную ссылку на источник и подтверждение прав.</p>
+        <a class="link-arrow" href="https://stihi1941-1945.ru/item/svistunov-valerij">Открыть источник биографии</a>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="about-title">
+      <div class="section-heading"><div><span class="eyebrow">Биография</span><h2 id="about-title">Человек за пределами строк</h2></div><p>Только редакторы архива могут изменять эти материалы. Пользовательские публикации не смешиваются с проверенным наследием.</p></div>
+      <div class="card-grid">
+        <article class="card"><h3>Труд и профессия</h3><p>В школе-интернате освоил профессии арматурщика и оператора контактной сварки. Позже работал на комбинатах, в строительстве и как электрослесарь КИПиА.</p><a class="link-arrow" href="#timeline">События биографии</a></article>
+        <article class="card"><h3>Радио и газеты</h3><p>Работал редактором радио, корреспондентом и заведующим отделом многотиражной газеты «Знамя труда», сотрудничал с «Вечерним Волгоградом» и радиостанцией «Маяк».</p><a class="link-arrow" href="#works">Перейти к библиографии</a></article>
+        <article class="card"><h3>Живая память</h3><p>Родные и читатели могут оставить воспоминание. Записи появляются после премодерации, без рейтингов и соревнований.</p><button class="button" type="button" data-demo-action="Демо: форма книги памяти откроется после подтверждения аккаунта.">Оставить воспоминание</button></article>
+      </div>
+    </section>
+
+    <section id="timeline" class="section" aria-labelledby="timeline-title">
+      <div class="section-heading"><div><span class="eyebrow">Хронология по публичной биографии</span><h2 id="timeline-title">Пять страниц жизни</h2></div><p>Достижение выдаётся за открытие пяти событий хронологии. Связанные произведения предлагаются дополнительно, обязательного чтения нет.</p></div>
+      <ol class="timeline">
+        <li><time datetime="1947-01-17">1947</time><div><h3>Рождение в Донецке</h3><p>Валерий Егорович Свистунов родился 17 января 1947 года. В биографии также указано воспитание в детдоме.</p></div></li>
+        <li><time datetime="1966">1966</time><div><h3>Переезд в Волжский</h3><p>Летом 1966 года переехал в город-спутник Волгограда, работал на домостроительном и химическом комбинатах.</p></div></li>
+        <li><time datetime="1967">1967</time><div><h3>Начало публикаций</h3><p>Как поэт печатается с 1967 года: «Волжская правда», областные газеты, коллективные сборники и альманахи.</p></div></li>
+        <li><time datetime="1971">1971</time><div><h3>Учёба и работа со словом</h3><p>Поступил в Московский инженерно-строительный институт. До и после этого работал в газетах, на радио и телевидении.</p></div></li>
+        <li><time datetime="1990">1990</time><div><h3>«Уходя, оглянись» и «Ваганты»</h3><p>В библиографии указаны обе книги 1990 года. Полные тексты будут добавлены только после проверки источников и прав.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="works" class="section" aria-labelledby="works-title">
+      <div class="section-heading"><div><span class="eyebrow">Подтверждённая библиография</span><h2 id="works-title">Книги Валерия Егоровича</h2></div><a class="link-arrow" href="catalog.html">Весь литературный каталог</a></div>
+      <div class="card-grid">
+        <article class="card"><span class="badge">Книга · 1979</span><h3>Характер</h3><p class="muted">Название и год указаны в публичной биографии.</p><button class="button" type="button" data-demo-action="Демо: карточка книги будет наполнена после получения проверенного издания и прав.">Открыть карточку</button></article>
+        <article class="card"><span class="badge">Книга · 1990</span><h3>Уходя, оглянись</h3><p class="muted">Название и год указаны в публичной биографии.</p><button class="button" type="button" data-demo-action="Демо: карточка книги будет наполнена после получения проверенного издания и прав.">Открыть карточку</button></article>
+        <article class="card"><span class="badge">Книга · 1990</span><h3>Ваганты</h3><p class="muted">Название и год указаны в публичной биографии.</p><button class="button" type="button" data-demo-action="Демо: карточка книги будет наполнена после получения проверенного издания и прав.">Открыть карточку</button></article>
+      </div>
+      <p class="small muted section">Также в источнике названы «Моя холодная звезда», «Чёрное зеркало», «На семи ветрах», «Последнее вино», «Монолог», «Избранная лирика», многотомное «Россыпь» и «Поэтические венки».</p>
+    </section>
+  </main>
+
+  <a class="catalog-fab" href="catalog.html" aria-label="Все книги — открыть общий каталог"><img src="../assets/book-catalog-icon.png" alt="" width="1024" height="1024"><span>Все книги</span></a>
+  <footer class="site-footer"><div class="footer-inner"><span>Биографические факты: stihi1941-1945.ru · тексты читалки являются отдельной демонстрацией интерфейса</span><nav aria-label="Архив"><ul><li><a href="#timeline">Хронология</a></li><li><a href="catalog.html">Общий каталог</a></li></ul></nav></div></footer>
+</body>
+</html>

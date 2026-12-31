@@ -1,0 +1,228 @@
+.ach-principles {
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--border-strong);
+}
+
+.ach-principles h2 {
+  max-inline-size: 32ch;
+}
+
+.ach-principles__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1.5rem;
+}
+
+.ach-principles__grid p {
+  color: var(--muted);
+}
+
+.achievements-session-status,
+.achievements-guest,
+.achievements-error,
+.ach-settings,
+.achievements-disabled,
+.ach-summary,
+.reading-map {
+  margin-block-start: 2rem;
+}
+
+.achievements-guest {
+  max-inline-size: 46rem;
+}
+
+.ach-settings {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ach-setting + .ach-setting {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.ach-setting > p {
+  max-inline-size: 70ch;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ach-setting .check-field {
+  align-items: flex-start;
+}
+
+.ach-setting .check-field input {
+  flex: 0 0 auto;
+  margin-block-start: 0.65rem;
+}
+
+.ach-setting .check-field label {
+  max-inline-size: 55ch;
+}
+
+.ach-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.ach-section-heading > p {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.ach-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.ach-totals > div {
+  padding: 1rem;
+  border-block-start: 2px solid var(--accent);
+  background: var(--surface);
+}
+
+.ach-totals dt {
+  color: var(--muted);
+}
+
+.ach-totals dd {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-totals small {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+}
+
+.ach-support-details {
+  margin-block-start: 1rem;
+}
+
+.ach-support-details summary {
+  min-block-size: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.ach-support-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.ach-support-details dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ach-support-details dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.ach-categories {
+  display: grid;
+  gap: 3rem;
+  margin-block-start: 3rem;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.ach-card {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+
+.ach-card--earned {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.ach-desc {
+  flex: 1;
+  color: var(--muted);
+}
+
+.ach-earned-badge {
+  align-self: flex-start;
+  margin-block-end: 0.5rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ach-progress {
+  inline-size: 100%;
+  accent-color: var(--accent);
+}
+
+.ach-progress-text {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-category > .link-arrow,
+.reading-map > .link-arrow {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  margin-block-start: 0.75rem;
+}
+
+.reading-map {
+  padding-block-start: 2rem;
+  border-block-start: 1px solid var(--border-strong);
+}
+
+.reading-map-table {
+  inline-size: min(100%, 42rem);
+  border-collapse: collapse;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.reading-map-table th,
+.reading-map-table td {
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+}
+
+.reading-map-table th:last-child,
+.reading-map-table td:last-child {
+  text-align: end;
+}
+
+@media (forced-colors: active) {
+  .ach-card,
+  .ach-earned-badge,
+  .ach-totals > div {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.staff-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.staff-panel h2,
+.staff-panel h3 {
+  overflow-wrap: anywhere;
+}
+.staff-section {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--border);
+}
+.staff-section h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.staff-section .field {
+  max-inline-size: none;
+}
+.action-form {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+.action-form h3:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.staff-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.staff-list > li {
+  min-inline-size: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+.staff-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.snapshot-box {
+  max-block-size: 24rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contacts-list {
+  padding: 1rem;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-small);
+  background: var(--warning-soft);
+}
+.staff-error:empty,
+.staff-notice:empty {
+  display: none;
+}
+.staff-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.repeat-result {
+  padding: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--info-soft);
+}
+@media (forced-colors: active) {
+  .staff-panel,
+  .action-form,
+  .staff-list > li,
+  .contacts-list,
+  .repeat-result,
+  .snapshot-box {
+    border-color: CanvasText;
+  }
+}

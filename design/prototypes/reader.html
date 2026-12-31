@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('memorial-color-scheme') || 'light dark'; } catch {}</script>
+  <title>Демонстрация читалки | Memorial</title>
+  <link rel="stylesheet" href="assets/prototype.css">
+  <script defer src="assets/prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#chapter-title">К тексту главы</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="home.html"><span class="brand-mark" aria-hidden="true">М</span><span class="brand-copy"><strong>Уходя, оглянись</strong><small>Демонстрация интерфейса · не текст книги</small></span></a>
+    <nav class="primary-nav" aria-label="Основная навигация"><ul><li><a href="memorial.html">Мемориал</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="reader.html" aria-current="page">Читалка</a></li><li><a href="achievements.html">Достижения</a></li><li><a href="moderation.html">Модерация</a></li></ul></nav>
+    <div class="theme-controls" aria-label="Цветовая тема"><button class="theme-button" type="button" data-theme-choice="light">Свет</button><button class="theme-button" type="button" data-theme-choice="dark">IDE</button><button class="theme-button" type="button" data-theme-choice="light dark">Авто</button></div>
+  </div></header>
+
+  <main id="content" class="page-shell reader-page" data-reader>
+    <header class="reader-heading">
+      <span class="eyebrow">Демонстрация · блоки · версия 1</span>
+      <h1 id="chapter-title">Текст для проверки читалки</h1>
+      <p class="meta">Это самостоятельный технический текст макета. Он не является произведением Валерия Егоровича Свистунова и не воспроизводит книгу «Уходя, оглянись».</p>
+    </header>
+    <div class="reader-layout">
+      <details class="reader-disclosure" open>
+      <summary>Настройки и позиция чтения</summary>
+      <aside class="reader-sidebar" aria-label="Оглавление и настройки чтения">
+        <nav class="card reader-panel" aria-label="Оглавление"><h2>Оглавление</h2><ol><li><a href="reader.html">I. Дорога</a></li><li><a href="reader.html">II. Дом</a></li><li><a href="reader.html" aria-current="location">III. Демонстрация</a></li><li><a href="reader.html">IV. Сад</a></li><li><a href="reader.html">V. Возвращение</a></li></ol></nav>
+        <section class="card reader-panel" aria-labelledby="reader-settings-title"><h2 id="reader-settings-title">Отображение</h2><div class="reader-controls">
+          <div class="field"><label for="reader-size">Размер</label><select id="reader-size" data-reader-size><option value="1.05rem">Малый</option><option value="1.22rem" selected>Средний</option><option value="1.38rem">Крупный</option></select></div>
+          <div class="field"><label for="reader-column">Колонка</label><select id="reader-column"><option>Узкая</option><option selected>Средняя</option><option>Широкая</option></select></div>
+        </div></section>
+        <div class="position-status" data-position-status role="status">Позиция готова к сохранению: версия 1 · глава III</div>
+        <button class="button" type="button" data-restore-position>Вернуться к сохранённому месту</button>
+        <div><label for="reading-progress">Прочитано примерно 46%</label><progress class="reader-progress" id="reading-progress" max="100" value="46">46%</progress></div>
+      </aside>
+      </details>
+
+      <article class="reader-article" aria-labelledby="chapter-title">
+        <div class="protection-note"><strong>Демонстрация платного режима.</strong> Ручное выделение и контекстное меню ограничены одним лёгким overlay. Прокрутка и чтение с клавиатуры сохраняются. Разрешённую цитату можно скопировать кнопкой под текстом.</div>
+
+        <div class="protected-copy">
+          <div class="copy-shield" aria-hidden="true"></div>
+          <div hidden data-delivery-token="prototype-only-not-a-real-token"></div>
+          <p data-reading-block="p-01">У реки был свой медленный язык. Она не отвечала на вопросы, но сохраняла их: в кругах возле камня, в траве, склонённой к воде, в тёплом отблеске на оконном стекле.</p>
+          <p data-reading-block="p-02">Я возвращался сюда не за прошлым. Прошлое не жило в доме и не ждало на пороге. Оно становилось частью света, когда вечер касался крыльца, и частью тишины, когда за стеной проходил дождь.</p>
+          <p data-reading-block="p-03">На столе лежала раскрытая тетрадь. Между строк оставалось достаточно места для нового почерка, для поправки, для слова, которое ещё не решилось стать окончательным.</p>
+          <figure data-reading-block="figure-01">
+            <div class="manuscript" role="img" aria-label="Демонстрационная страница с надписью «Не архивный документ»">Не архивный документ</div>
+            <figcaption>Демонстрация изображения внутри главы, не рукопись Свистунова. В реальной главе файл загружается в S3 или подключается по внешней HTTPS-ссылке, а размеры резервируются до загрузки.</figcaption>
+          </figure>
+          <p data-reading-block="p-04">За окном прошла лодка. Её движение не нарушило реку, а только обозначило её длину. Так и память: она не останавливает течение, но помогает увидеть, откуда пришла вода.</p>
+          <p data-reading-block="p-05">Я читал вслух, и стены не повторяли мой голос. Они принимали его, как принимают шаги знакомого человека. В этом принятии не было чуда — только дом, только вечер, только прожитая жизнь.</p>
+          <blockquote data-reading-block="quote-01" id="allowed-quote"><p>«Мы не уходим из мест, где нас когда-нибудь ждали. Мы остаёмся в них тем светом, который успели оставить».</p></blockquote>
+          <p data-reading-block="p-06">Ночью река становилась темнее неба. Ветки касались её поверхности, и на мгновение казалось, что это не деревья пишут по воде, а вода поднимает свои строки к деревьям.</p>
+          <p data-reading-block="p-07">Когда первый свет появился над дальним берегом, я закрыл тетрадь. Не потому, что всё было сказано. Просто иногда последняя строка нужна для того, чтобы следующая началась уже без нас.</p>
+          <p data-reading-block="p-08">Дом оставался за моей спиной. Река продолжала идти вдоль дороги. И в этом неподвижном движении было всё, что я хотел увезти: не прошлое, не печаль, а умение смотреть на мир так, будто он ещё только начинается.</p>
+        </div>
+
+        <div class="quote-action cluster">
+          <button class="button" id="copy-quote" type="button" data-copy-target="allowed-quote">Скопировать разрешённую цитату</button>
+          <span class="small muted" id="copy-quote-status" data-copy-status="copy-quote" role="status"></span>
+        </div>
+        <footer class="next-chapter"><span class="eyebrow">Далее</span><h2>IV. Сад</h2><p class="muted">Сохранённый якорь относится к версии главы, блоку и смещению. На мобильном восстановится тот же текстовый фрагмент, а не прежний номер строки.</p><a class="button primary" href="reader.html">Читать следующую главу</a></footer>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><span>Прототип читалки · данные не отправляются на сервер</span><nav aria-label="Читалка"><ul><li><a href="catalog.html">Закрыть книгу</a></li><li><a href="achievements.html">Мой прогресс</a></li></ul></nav></div></footer>
+</body>
+</html>

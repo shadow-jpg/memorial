@@ -1,0 +1,132 @@
+.catalog-header {
+  max-inline-size: 55rem;
+  padding-block: 1.5rem 2.5rem;
+}
+
+.catalog-search {
+  display: block;
+  padding: 1.5rem;
+  border-block: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+}
+
+.catalog-search h2 {
+  margin-block-end: 1.25rem;
+  font-size: 1.4rem;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.filter-grid .field {
+  max-inline-size: none;
+}
+
+.filter-grid__search {
+  grid-column: 1 / -1;
+}
+
+.catalog-results {
+  margin-block-start: 3rem;
+}
+
+.catalog-results__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block-end: 1rem;
+}
+
+.catalog-results__heading h2,
+.catalog-results__heading p {
+  margin-block-end: 0;
+}
+
+.catalog-results__heading p {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0 1.25rem;
+}
+
+.catalog-state {
+  padding: 1.5rem;
+  border-inline-start: 3px solid var(--border-strong);
+  background: var(--surface-muted);
+}
+
+.pagination {
+  margin-block-start: 2.5rem;
+}
+
+.pagination ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination a,
+.pagination__disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--target-size);
+  min-block-size: var(--target-size);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  text-decoration: none;
+}
+
+.pagination a[aria-current="page"] {
+  background: var(--cta);
+  color: var(--on-cta);
+  font-weight: 750;
+  text-decoration: underline;
+}
+
+.pagination__disabled {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+@media (max-width: 850px) {
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .catalog-search {
+    padding: 1rem 0;
+    background: transparent;
+  }
+
+  .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .pagination a,
+  .pagination__disabled {
+    border-color: CanvasText;
+  }
+
+  .pagination a[aria-current="page"] {
+    background: ButtonFace;
+    color: ButtonText;
+  }
+}

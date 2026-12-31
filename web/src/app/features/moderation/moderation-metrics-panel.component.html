@@ -1,0 +1,40 @@
+<section class="moderation-panel" aria-labelledby="metrics-panel-title">
+  <div class="cluster">
+    <h2 id="metrics-panel-title">Метрики очереди и решений</h2>
+    <button class="btn" type="button" (click)="loadMetrics()">Обновить метрики</button>
+  </div>
+  <div class="panel-error alert-error" role="alert">{{ error() }}</div>
+  @if (loading()) {<p role="status">Рассчитываем метрики…</p>}
+  @if (metrics(); as value) {
+    <dl class="metrics-list">
+      <div><dt>Общий размер очереди</dt><dd>{{ value.queueSize }}</dd></div>
+      <div><dt>Публикаций на проверке</dt><dd>{{ value.pendingSubmissionsCount }}</dd></div>
+      <div><dt>Записей книги памяти на проверке</dt><dd>{{ value.pendingMemoryBookCount }}</dd></div>
+      <div><dt>Апелляций на моратории в ожидании</dt><dd>{{ value.pendingAppealsCount }}</dd></div>
+      <div><dt>Медиана времени до первого решения</dt><dd>{{ hoursLabel(value.medianFirstDecisionHours) }}</dd></div>
+      <div><dt>p95 времени до первого решения</dt><dd>{{ hoursLabel(value.p95FirstDecisionHours) }}</dd></div>
+      <div><dt>Доля отменённых после апелляций</dt><dd>{{ rateLabel(value.appealOverturnRate) }}</dd></div>
+      <div><dt>Выборка решений / апелляций</dt><dd>{{ value.sampleSizeDecisions }} / {{ value.sampleSizeAppeals }}</dd></div>
+    </dl>
+    <p class="moderation-text">{{ value.note }}</p>
+    <p class="meta">Сформировано: {{ value.generatedAt | date: 'medium' }}</p>
+  }
+
+  <section class="panel-form" aria-labelledby="reputation-title">
+    <h3 id="reputation-title">Внутренняя проверка репутации пользователя</h3>
+    <p>Это не публичный рейтинг. Проверка учитывает только проверяемые действия и не зависит от IP, VPN, страны, языка или вспомогательных технологий.</p>
+    <div class="field">
+      <label for="reputation-user-id">GUID пользователя для внутренней проверки</label>
+      <input id="reputation-user-id" type="text" [value]="reputationUserId()" (input)="updateReputationUserId($event)" />
+    </div>
+    <button class="btn" type="button" (click)="loadReputation()">Показать внутренний профиль проверок</button>
+    @if (reputation(); as value) {
+      <dl class="metrics-list">
+        <div><dt>Подтверждённые нарушения</dt><dd>{{ value.confirmedViolations }}</dd></div>
+        <div><dt>Отменённые решения</dt><dd>{{ value.overturnedDecisions }}</dd></div>
+        <div><dt>Рассмотренные апелляции</dt><dd>{{ value.appealsDecided }}</dd></div>
+      </dl>
+      <p class="moderation-text">{{ value.note }}</p>
+    }
+  </section>
+</section>
